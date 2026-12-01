@@ -1,0 +1,21 @@
+{
+  "domain": "cloudpelizzon_backup",
+  "name": "Inteligência de Backups",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "cloudpelizzon",
+    "http",
+    "frontend",
+    "panel_custom",
+    "websocket_api",
+    "backup",
+    "application_credentials"
+  ],
+  "documentation": "https://documentacao.cloudpelizzon.com.br/backup",
+  "iot_class": "local_push",
+  "requirements": [
+    "reportlab==4.4.9"
+  ],
+  "version": "0.14.7"
+}

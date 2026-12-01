@@ -56,3 +56,7 @@ Acompanhamento por cliente e módulo: veja [o guia da alpha.60](docs/acompanhame
 - Cadastro básico simplificado, incluindo tipo, IP, fabricante, modelo, série e observações. Seleção dos dispositivos já registrados no HA preservada.
 - Organização automática, plantas avançadas/3D, impressão, descoberta ativa e demais integrações continuam exclusivos da versão completa. O Free não tem Trial e não inclui motores comerciais.
 - Validação no servidor dos limites, vínculos e coordenadas; gravação atômica com revisão para impedir sobrescrita silenciosa entre sessões.
+
+### Inteligência de Backups
+
+A apresentação inclui 11 imagens autorizadas e explicação de cada tela. [Manual completo](https://documentacao.cloudpelizzon.com.br/backup) e [notas de versão](https://documentacao.cloudpelizzon.com.br/notas-de-versao/backup). As fontes dos motores permanecem privadas; a apresentação não concede acesso ou ativa Trial.

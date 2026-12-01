@@ -211,10 +211,10 @@
       "price_cents": 89000,
       "price_source": "catalog_reference_requires_live_readback",
       "read_operation": null,
-      "runtime_adapter": null,
+      "runtime_adapter": "backup147",
       "migration_adapter": null,
-      "release_manifest_sha256": null,
-      "source_status": "planned"
+      "release_manifest_sha256": "62c37c17788dfb4fb093edad40b35b7c299216139368f9524aa2a277a934acee",
+      "source_status": "signed_candidate"
     },
     {
       "sku": "CP-LIGHTING",

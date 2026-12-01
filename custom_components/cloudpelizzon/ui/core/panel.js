@@ -730,7 +730,7 @@ this.error=null}catch(e){this.error=e?.message||String(e)}finally{this.loading=f
         'lighting-config': ['A configuração associa as luzes e os ambientes à apresentação. Grafite, Flux e Neo Soft consultam as mesmas associações.', 'Inclua uma nova luz no cômodo correspondente e confira se aparece nos três painéis.']
       };
       const lightingCopy = lighting[shot.file] || (shot.file?.startsWith('lighting-neo') ? lighting['lighting-neo'] : null);
-      const guidance = lightingCopy ? [shot.title,...lightingCopy] : COPY711[aliases[key] || key] || (sku === 'CP-LIGHTING' ? COPY711.lighting : null);
+      const guidance = sku==='CP-BACKUP' ? [shot.title,shot.desc,shot.example] : lightingCopy ? [shot.title,...lightingCopy] : COPY711[aliases[key] || key] || (sku === 'CP-LIGHTING' ? COPY711.lighting : null);
       const [title,text,example] = guidance
         ? [sku === 'CP-LIGHTING' ? shot.title : guidance[0],guidance[1],guidance[2]]
         : [shot.title,shot.desc || data.tagline || module.description];
@@ -780,6 +780,7 @@ this.error=null}catch(e){this.error=e?.message||String(e)}finally{this.loading=f
       </div></div></div>`;
   }
   presentationItems629(sku){
+    if(sku==='CP-BACKUP')return [{"file": "backup/01-dashboard.webp", "title": "Dashboard: a proteção vista por inteiro", "desc": "Os indicadores superiores reúnem a quantidade de cópias catalogadas, o volume somado entre destinos e os pontos de recuperação distintos. O diagrama parte do Home Assistant e separa armazenamento local, PBS, TrueNAS e Google Drive por cores. Cada cartão informa volume, quantidade de cópias, retenção informada pela origem, leitura/hash e data do último backup. Total hoje considera somente cópias criadas na data corrente; o KPI de volume continua representando todo o catálogo. O movimento das linhas é ilustrativo: não significa que exista uma transferência ativa.", "example": "Compare os destinos e abra o inventário antes de decidir qual cópia usar. Os números da imagem são um exemplo de uma instalação, não uma garantia de capacidade ou proteção.", "src": "/cloudpelizzon-core/frontend/showcase/backup/01-dashboard.webp?v=20261130"}, {"file": "backup/02-backups.webp", "title": "Backups: encontre a cópia e confira sua evidência", "desc": "A lista apresenta cada arquivo por destino, da criação mais recente para a mais antiga. Buscar por nome ou identificador, escolher destino e período e aplicar filtros delimita o conjunto exibido e exportado. As colunas distinguem tamanho, disponibilidade no catálogo e resultado da verificação. SHA-256 conferido representa uma evidência de leitura ou comparação registrada; Não verificada mantém a pendência visível. Verificar todos os destinos solicita uma rodada controlada de leitura. Excel, PDF e CSV permitem compartilhar o inventário filtrado.", "example": "Um mesmo ponto pode aparecer em várias linhas porque possui cópias em diferentes destinos. Compare identificador e tamanho, sem confundir nome igual com arquivo comprovadamente igual.", "src": "/cloudpelizzon-core/frontend/showcase/backup/02-backups.webp?v=20261130"}, {"file": "backup/03-restore.webp", "title": "Restore: escolha consciente da versão e do destino", "desc": "O assistente organiza a recuperação em quatro etapas: escolher o ponto e a cópia, definir o HA de destino, selecionar conteúdo e revisar o plano. A chave de criptografia continua protegida e não é incluída no plano exportado. O motor independente pode validar a cópia local e, mediante autorização separada, executar a restauração nativa do HA. A atualização do motor acrescenta Verificar sem restaurar, Cancelar preparo e Cancelar verificação. Abrir o assistente, preparar um plano ou concluir uma verificação não substitui o conteúdo do HA.", "example": "Use primeiro a verificação sem restaurar. Para uma recuperação real, confira o nome e a identidade do destino e só então abra a confirmação específica de restauração.", "src": "/cloudpelizzon-core/frontend/showcase/backup/03-restore.webp?v=20261130"}, {"file": "backup/04-destinos.webp", "title": "Destinos: onde estão as cópias e o que é conhecido", "desc": "Os cartões identificam o armazenamento acompanhado, seu volume catalogado, número de cópias, retenção informada, servidor e caminho quando a origem disponibiliza esses dados. Ver cópias e detalhes abre o inventário daquele destino; Vincular destinos conduz à seleção dos agentes encontrados no HA. Um destino sem leitura atual conserva seu último catálogo e mostra a condição de consulta. A ausência de resposta não autoriza apagar arquivos nem permite concluir que o backup foi perdido.", "example": "Confira o caminho e a leitura atual antes de interpretar a quantidade apresentada. A retenção exibida é uma política observada na origem, não uma alteração feita por esta tela.", "src": "/cloudpelizzon-core/frontend/showcase/backup/04-destinos.webp?v=20261130"}, {"file": "backup/05-pontos.webp", "title": "Pontos de backup: uma versão, várias cópias", "desc": "Cada linha reúne as cópias de um mesmo ponto de recuperação e apresenta criação em horário de Brasília, destinos e quantidade. A busca ajuda a localizar uma versão pelo nome. A coluna de espaço contextualiza a soma dos arquivos no dia; não representa ocupação física deduplicada de um datastore. A ordem mais recente primeiro facilita identificar a versão atual sem perder acesso às anteriores. Abrir o ponto permite aprofundar a origem disponível para recuperação.", "example": "Na captura, uma versão possui quatro cópias distribuídas entre destinos. Isso amplia as alternativas, mas a restaurabilidade exige validação do arquivo, da chave e do ambiente de destino.", "src": "/cloudpelizzon-core/frontend/showcase/backup/05-pontos.webp?v=20261130"}, {"file": "backup/06-agenda.webp", "title": "Agendamentos: histórico e próximos eventos com legenda", "desc": "O calendário reúne criação de backups, cópias encontradas nos destinos e informações da agenda nativa. A legenda diferencia backup criado, cópia catalogada, próxima execução, recorrência futura, envio após o backup e sincronização do Google Drive. Eventos sem hora fixa são apresentados com essa limitação, evitando inventar um horário. Mais eventos abre o detalhamento do dia quando o espaço do calendário não comporta todos os cartões. Horários usam Brasília.", "example": "Consulte a legenda antes de interpretar cada cor. Uma cópia catalogada com data de criação não comprova o horário exato em que foi enviada para outro serviço.", "src": "/cloudpelizzon-core/frontend/showcase/backup/06-agenda.webp?v=20261130"}, {"file": "backup/07-relatorios.webp", "title": "Relatórios gerenciais: cobertura, evolução e pendências", "desc": "O resumo apresenta pontos com cópias em dois ou mais destinos, cópias com leitura/hash e pendências de verificação. O gráfico diário ordena as datas da mais recente para a mais antiga e soma o volume entre destinos. Barras por destino permitem comparar a leitura concluída com o total catalogado. Os mesmos filtros de busca, destino e período delimitam a análise. Excel, PDF e JSON gerenciais fornecem visões complementares, incluindo cobertura, diagnóstico, evolução e matriz.", "example": "Use as pendências como fila de trabalho. Leitura integral comprova acesso; hashes iguais comparam arquivos; somente um teste de recuperação separado valida o comportamento após o restore.", "src": "/cloudpelizzon-core/frontend/showcase/backup/07-relatorios.webp?v=20261130"}, {"file": "backup/08-configuracoes.webp", "title": "Configurações: conecte serviços com um assistente", "desc": "Os cartões iniciam o vínculo com Proxmox VE, PBS, TrueNAS, VirtualBox e Google Drive. O fluxo coleta o tipo de acesso, testa a conexão, apresenta os recursos encontrados e solicita revisão antes de salvar. O HA local utiliza a sessão da própria instalação. Encontrar backups deste HA consulta seus agentes; as caixas de seleção definem quais destinos entram no acompanhamento. Salvar alterações confirma os vínculos, nomes e tipos. A preferência de animação controla somente a apresentação.", "example": "Comece pelo armazenamento que já funciona no HA. Uma conexão de inventário não concede automaticamente permissão de leitura de arquivos, execução de backup ou restore de VMs.", "src": "/cloudpelizzon-core/frontend/showcase/backup/08-configuracoes.webp?v=20261130"}, {"file": "backup/09-excel.webp", "title": "Excel gerencial: uma pasta de trabalho para analisar", "desc": "O arquivo utiliza cabeçalho com a identidade CloudPelizzon, indicadores e tabelas formatadas para facilitar a leitura. Resumo reúne pontos, volume e evidências. Cobertura compara destinos por ponto; Evolução organiza os dias; Diagnóstico concentra condições observadas; Matriz relaciona pontos e destinos. Os gráficos exibem volume por destino e por dia. Os dados correspondem ao filtro e ao catálogo na emissão, e valores em GB usam um bilhão de bytes.", "example": "Abra as abas, confira a data de emissão e preserve o arquivo original para auditoria. O relatório é uma fotografia dos dados consultados; não executa nem modifica rotinas.", "src": "/cloudpelizzon-core/frontend/showcase/backup/09-excel.webp?v=20261130"}, {"file": "backup/10-pdf.webp", "title": "PDF gerencial: proteção explicada e pronta para compartilhar", "desc": "O cabeçalho mantém a logo à esquerda e CP-Backup à direita. As páginas apresentam visão gerencial, cobertura dos pontos, evolução diária, diagnóstico, matriz e pendências com orientação de correção. A emissão informa horário de Brasília e versão da interface. As cores dos destinos são consistentes com o painel. O texto diferencia o que foi catalogado, lido e comparado de uma restauração realmente validada. As instruções variam conforme a causa da pendência.", "example": "Compartilhe o PDF quando precisar apresentar cobertura e próximos passos. Uma observação no relatório não deve ser removida apenas para deixar os indicadores verdes: obtenha a evidência exigida.", "src": "/cloudpelizzon-core/frontend/showcase/backup/10-pdf.webp?v=20261130"}, {"file": "backup/11-plataforma.webp", "title": "Na plataforma CloudPelizzon: descubra o módulo", "desc": "A imagem localiza Inteligência de Backups entre os módulos da plataforma e mostra os acessos a detalhes e solicitação comercial. Ela registra a apresentação anterior, ainda marcada Em desenvolvimento, e contém uma anotação visual do responsável pelo produto. A liberação de Trial depende da publicação do pacote e da confirmação da autoridade de licenças. A visualização do catálogo e das imagens não inicia os sete dias e não altera a instalação.", "example": "Abra Ver detalhes para conhecer as telas. Quando o Trial estiver disponível e a instalação elegível, a ativação exige uma escolha explícita; a contratação segue o fluxo comercial da plataforma.", "src": "/cloudpelizzon-core/frontend/showcase/backup/11-plataforma.webp?v=20261130"}];
     if(sku==='CP-FINANCE'){
       const base='/cloudpelizzon/frontend/finance/';
       return [
@@ -1698,4 +1699,100 @@ p.closePresentation476=function(...args){const result=close.apply(this,args);if(
     .detail .buy{padding:20px!important}
   }
  </style>`;};
+})();
+/* Backup commercial actions: all entitlement checks stay on the signed authority. */
+(()=>{'use strict';
+ const p=customElements.get('cloudpelizzon-core-panel').prototype;
+ const state=p.moduleState229,card=p.moduleCard229,start=p.v2StartTrial,bind=p.bind;
+ p.moduleState229=function(m){
+  if(m?.sku!=='CP-BACKUP')return state.call(this,m);
+  if(m.recovery_only)return m.backup_status==='recovery_active'?'local':'unknown';
+  if(m.backup_verified!==true)return 'unknown';
+  if(m.backup_status==='licensed')return m.local_installed?'local':'pending';
+  if(m.backup_status==='trial_active')return m.trial?.blocks_at&&Date.parse(m.trial.blocks_at)>Date.now()?'trial':'expired';
+  if(m.backup_status==='trial_available')return 'available';
+  if(['trial_blocked','trial_removal_due','trial_used_other_installation'].includes(m.backup_status))return 'expired';
+  return 'unknown';
+ };
+ p.moduleCard229=function(m){
+  let html=card.call(this,m);if(m?.sku!=='CP-BACKUP')return html;
+  const s=this.moduleState229(m);
+  if(s==='pending')html=html.replace('data-private-details213="CP-BACKUP"','data-backup-install147="paid"');
+  if(s==='trial'&&!m.local_installed)html=html.replace(/data-open="[^"]*"/,'data-backup-install147="trial"').replace('Abrir teste','Concluir instalação do teste');
+  return html;
+ };
+ p.installBackup147=async function(mode){
+  if(this._backupInstalling147)return;
+  const text=mode==='trial'?'Iniciar ou retomar o teste de 7 dias do Backup? O prazo começa na ativação e não reinicia em uma reinstalação. Nenhum restore será executado.':'Instalar o Backup usando a licença já vinculada a esta instalação? Nenhum restore será executado.';
+  if(!confirm(text))return;
+  this._backupInstalling147=true;
+  try{
+   this.toast('Preparando o Backup. Aguarde a instalação do pacote assinado.');
+   const result=await this._hass.callWS({type:'cloudpelizzon/backup/install',mode,confirmed:true});
+   await this.load();
+   this.toast(result.prepared?'Preparação concluída. Reinicie o Core em uma janela segura e clique novamente para ativar. O Trial ainda não foi iniciado.':result.configuration_status==='create_entry'?'Backup instalado. Abra o módulo para conectar seus destinos.':'Pacote instalado. Reinicie o Core em uma janela segura para concluir o registro do Backup.');
+  }catch(e){this.toast(e.message||'Não foi possível instalar o Backup.','error');}
+  finally{this._backupInstalling147=false;}
+ };
+ p.v2StartTrial=async function(sku){return sku==='CP-BACKUP'?this.installBackup147('trial'):start.call(this,sku);};
+ p.bind=function(...args){const result=bind.apply(this,args);this.shadowRoot.querySelectorAll('[data-backup-install147]').forEach(el=>el.addEventListener('click',()=>this.installBackup147(el.dataset.backupInstall147)));return result;};
+})();
+/* One principal plus one same-customer recovery destination. No new Trial on destination. */
+(()=>{'use strict';const p=customElements.get('cloudpelizzon-core-panel').prototype,card=p.moduleCard229,bind=p.bind;
+ p.moduleCard229=function(m){
+  if(m?.sku==='CP-BACKUP'&&m.recovery_only){const active=m.backup_status==='recovery_active';return '<article class="cp-card229 '+(active?'local':'unknown')+'"><div class="cp-card-head229"><small>CP-BACKUP</small><span class="cp-badge229 '+(active?'local':'unknown')+'">'+(active?'Destino ativado':'Verificar autorização')+'</span></div><div class="cp-card-preview229">'+this.renderHomeCarousel(m.sku)+'</div><div class="cp-card-body229"><h3>Inteligência de Backups · Recuperação</h3><p>Ativado pela licença da produção. Sem Trial próprio e sem liberar um segundo módulo completo.</p><div class="cp-card-actions229">'+(m.recovery_panel_ready?'<button class="primary" data-open="/cloudpelizzon-backup">Abrir módulo de recuperação</button>':'<button class="primary" data-backup-open-receiver147>Abrir motor de recuperação</button>')+'<button class="secondary" data-backup-recovery147="challenge">Gerar nova chave de ativação</button><button class="secondary" data-detail="CP-BACKUP">Ver detalhes</button></div></div></article>';}
+  let html=card.call(this,m);if(m?.sku!=='CP-BACKUP')return html;
+  const primary=['local','trial'].includes(this.moduleState229(m))&&m.local_installed;
+  const controls=primary?'<button class="secondary" data-backup-recovery147="authorize">Ativar homologação pela produção</button><button class="secondary" data-backup-recovery147="revoke">Revogar destino</button>':'<button class="secondary" data-backup-recovery147="challenge">Gerar chave de ativação do destino</button>';
+  return html.replace('</article>','<div class="cp-card-actions229" style="padding:0 18px 18px">'+controls+'</div></article>');
+ };
+ p.recoveryMotor147=async function(action,payload={}){
+  const raw=await this._hass.callWS({type:'supervisor/api',endpoint:'/addons',method:'get'}),apps=raw.addons||raw.data?.addons||[];
+  const candidates=apps.filter(a=>String(a.slug||'').endsWith('_cp_backup_agent')&&Number(String(a.version||'0.0').split('.')[1])>=2);
+  if(candidates.length!==1)throw Error('Instale ou atualize CP-Backup Recovery Engine pela loja de Apps deste HA. O vínculo de licença já autorizado é preservado.');
+  const slug=candidates[0].slug;
+  if(candidates[0].state!=='started')await this._hass.callWS({type:'supervisor/api',endpoint:'/addons/'+slug+'/start',method:'post',timeout:120});
+  const info=await this._hass.callWS({type:'supervisor/ingress/info',slug}),auth=await this._hass.callWS({type:'supervisor/ingress/session',slug});
+  const url=new URL(info.ingress_url,location.origin);
+  if(url.origin!==location.origin||!url.pathname.startsWith('/api/hassio_ingress/')||typeof auth.session!=='string'||/[;\r\n]/.test(auth.session))throw Error('O HA não forneceu um ingresso autenticado válido.');
+  document.cookie='ingress_session='+auth.session+'; Path=/; SameSite=Strict'+(location.protocol==='https:'?'; Secure':'');
+  if(action==='open')return {url:url.pathname};
+  const response=await fetch(url.pathname.replace(/\/?$/,'/')+'control/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error('O motor ainda não respondeu ao vínculo. Confira se há somente uma instância ativa e tente concluir o vínculo novamente.');
+  return response.json();
+ };
+ p.openRecoveryReceiver147=async function(){
+  try{const result=await this.recoveryMotor147('open'),dialog=document.createElement('dialog');dialog.style.cssText='width:92vw;max-width:1500px;height:88vh;background:#0b1624;color:#edf8ff;border:1px solid #36718a;border-radius:12px;padding:12px';dialog.innerHTML='<button style="margin-bottom:10px" data-close>Fechar recuperação</button><iframe title="Destino de recuperação ativado" style="width:100%;height:calc(100% - 50px);border:0" src="'+this.esc(result.url)+'"></iframe>';dialog.querySelector('[data-close]').onclick=()=>{dialog.close();dialog.remove();};dialog.addEventListener('cancel',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();}catch(error){this.toast(error.message||'Confira o motor de recuperação.','error');}
+ };
+ p.recoverySetup147=async function(operation){
+  const call=(operation,code='')=>this._hass.callWS({type:'cloudpelizzon/backup/recovery',operation,code,confirmed:true});
+  try{
+   if(operation==='revoke'){
+    if(!confirm('Revogar o destino de recuperação desta licença? Novos restores serão recusados; backups e restores já aceitos pelo HA serão preservados.'))return;
+    await call('revoke');this.toast('Destino revogado. Nenhum arquivo foi excluído.');return;
+   }
+   if(operation==='authorize'){
+    const code=prompt('Cole o código gerado no outro HA em “Preparar este HA para receber”. Ele precisa pertencer ao mesmo cliente. A licença permite um único destino de recuperação.');
+    if(!code)return;await call('authorize',code.trim());this.toast('Destino autorizado. Mantenha as duas telas abertas: o motor será pareado automaticamente.');
+    clearInterval(this._recoveryLink147);let linking=false,until=Date.now()+600000;
+    this._recoveryLink147=setInterval(async()=>{
+     if(linking)return;if(Date.now()>until||!this.isConnected){clearInterval(this._recoveryLink147);return;}linking=true;
+     try{const pending=await call('fetch_pair');if(!pending.pending){await this.recoveryMotor147('pair',{enrollment:pending.enrollment});clearInterval(this._recoveryLink147);this.toast('Módulo de homologação ativado pela licença da produção. Pareamento de transferência também concluído.');}}
+     catch(e){clearInterval(this._recoveryLink147);this.toast('O destino foi autorizado pela licença da produção. O pareamento de transferência pode ser concluído depois no Restore.');}finally{linking=false;}
+    },5000);return;
+   }
+   if(!confirm('Preparar este HA somente para receber uma recuperação, sem liberar outro módulo completo? A autorização deve ser concedida pelo HA principal do mesmo cliente. Nenhum restore ou Trial será iniciado.'))return;
+   const result=await call('challenge'),dialog=document.createElement('dialog');dialog.style.cssText='max-width:760px;width:90vw;background:#102334;color:#edf8ff;border:1px solid #36718a;border-radius:14px;padding:24px';
+   dialog.innerHTML='<h2>Destino de recuperação</h2><p>1. Copie este código. 2. No HA principal, clique em “Vincular destino de recuperação” e cole-o. 3. Mantenha esta tela aberta para receber a autorização.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box;background:#081723;color:#d8f7ff;padding:12px" aria-label="Código do destino">'+this.esc(result.code)+'</textarea><p><button data-copy>Copiar código</button> <button data-close>Fechar</button></p><p data-status role="status">Aguardando autorização do principal. A chave expira em dez minutos.</p><p>Após a autorização, instale e inicie CP-Backup Recovery Engine na loja de Apps. Repositório: <code>https://github.com/cloudpelizzon/homeassistant</code>. O destino terá somente funções de recuperação.</p>';
+   document.body.appendChild(dialog);dialog.showModal();let timer=null,busy=false;
+   const close=()=>{clearInterval(timer);dialog.close();dialog.remove();};dialog.querySelector('[data-close]').onclick=close;dialog.addEventListener('cancel',close);
+   dialog.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(result.code);}catch{dialog.querySelector('textarea').select();}};
+   timer=setInterval(async()=>{
+    if(busy||!dialog.isConnected)return;if(Date.now()/1000>=result.expires_at){clearInterval(timer);dialog.querySelector('[data-status]').textContent='Chave expirada. Feche e gere uma nova chave.';return;}busy=true;
+    try{const r=await call('accept');if(!r.pending){clearInterval(timer);dialog.querySelector('[data-status]').textContent='Destino de recuperação ativado pela licença da produção, sem novo Trial.'+(r.core_restart_required?' Reinicie o Core em uma janela segura para registrar o menu do módulo.':' Abra o módulo para recuperar backups.');try{const pair=await this.recoveryMotor147('pair-code',{});await call('publish_pair',pair.enrollment);dialog.querySelector('[data-status]').textContent+=' Pareamento de transferência encaminhado ao principal.';}catch{dialog.querySelector('[data-status]').textContent+=' Instale/inicie o motor; o pareamento de transferência pode ser realizado depois em Restore.';}await this.load();}}
+    catch(e){clearInterval(timer);dialog.querySelector('[data-status]').textContent=e.message||'Não foi possível concluir a autorização.';}finally{busy=false;}
+   },5000);
+  }catch(e){this.toast(e.message||'Não foi possível configurar a recuperação.','error');}
+ };
+ p.bind=function(...args){const result=bind.apply(this,args);this.shadowRoot.querySelectorAll('[data-backup-recovery147]').forEach(b=>b.addEventListener('click',()=>this.recoverySetup147(b.dataset.backupRecovery147)));this.shadowRoot.querySelector('[data-backup-open-receiver147]')?.addEventListener('click',()=>this.openRecoveryReceiver147());return result;};
 })();

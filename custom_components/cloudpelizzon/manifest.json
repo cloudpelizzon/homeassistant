@@ -1,6 +1,9 @@
 {
   "domain": "cloudpelizzon",
   "name": "CloudPelizzon",
+  "after_dependencies": [
+    "application_credentials"
+  ],
   "codeowners": [
     "@cloudpelizzon"
   ],
@@ -16,5 +19,5 @@
   "issue_tracker": "https://github.com/cloudpelizzon/homeassistant/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "7.0.22"
+  "version": "7.0.23"
 }

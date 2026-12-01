@@ -1,3 +1,12 @@
+## 7.0.23 - Backup com Trial de 7 dias e distribuição privada
+
+- Inclui o cliente de instalação do Backup 0.14.7 e a consulta assinada de Trial/licença.
+- Preserva o prazo original do Trial em reinstalações e não o inicia enquanto faltar reinício para registrar a integração.
+- Acrescenta o aplicativo público de recuperação 0.2.0, que carrega motores compilados e assinados distribuídos privadamente.
+- Inclui 11 capturas reais com explicações, manual de instalação e links das notas do Backup.
+- Mantém Verificar sem restaurar e cancelamento antes do envio nativo, sem alterar agendas, retenções ou excluir backups.
+- Mantém motores e fontes proprietários fora da distribuição pública. Nenhum restore completo foi executado para publicar esta versão.
+
 ## 7.0.22 — Manutenção, Inventário e documentação da instalação
 
 - Corrige imagens, prévias, escala e altura dos cadastros e editores de Manutenção.
