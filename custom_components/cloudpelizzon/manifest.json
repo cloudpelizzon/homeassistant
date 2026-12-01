@@ -18,6 +18,6 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/cloudpelizzon/homeassistant/issues",
   "requirements": [],
-  "single_config_entry": true,
-  "version": "8.0.3"
+  "single_config_entry": false,
+  "version": "8.0.4"
 }

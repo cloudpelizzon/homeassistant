@@ -138,10 +138,10 @@ def register(hass,context):
      await hass.async_add_executor_job(prepare_component,hass.config.config_dir)
      try:
       await async_process_requirements(hass,'cloudpelizzon_backup',['reportlab==4.4.9'],is_built_in=False)
-      flow=await hass.config_entries.flow.async_init('cloudpelizzon_backup',context={'source':'import'},data={'receiver_only':True})
+      flow=await hass.config_entries.flow.async_init('cloudpelizzon',context={'source':'import'},data={'_cloudpelizzon_module804':'backup','receiver_only':True})
       result['core_restart_required']=flow.get('type') not in ('create_entry','abort')
       if flow.get('type')=='abort' and flow.get('reason')=='already_configured':
-       entries=[e for e in hass.config_entries.async_entries('cloudpelizzon_backup') if e.data.get('kind')!='google_drive_oauth']
+       entries=[e for e in hass.config_entries.async_entries('cloudpelizzon') if e.data.get('_cloudpelizzon_module804')=='backup']
        if len(entries)==1:
         entry=entries[0];hass.config_entries.async_update_entry(entry,data={**entry.data,'receiver_only':True});await hass.config_entries.async_reload(entry.entry_id)
         result['core_restart_required']=not hass.data.get('cloudpelizzon_backup',{}).get('receiver_only')

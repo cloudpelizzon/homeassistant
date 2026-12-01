@@ -29,7 +29,11 @@ async def async_setup_entry(hass,entry):
         if entry.data.get('kind')=='google_drive_oauth':raise
         from .receiver_panel import setup_receiver
         return await setup_receiver(hass,entry)
-    await namespace.module.async_setup_entry(hass,entry)
+    try:
+        await namespace.module.async_setup_entry(hass,entry)
+    except BaseException:
+        namespace.close()
+        raise
     entry.async_on_unload(namespace.close)
     return True
 
