@@ -57,7 +57,14 @@ def fingerprint(database,table,columns):
 async def register(hass,entry,context):
  if not await enabled(hass):
   from .module_registration298 import register as legacy
-  return await legacy(hass,entry,context)
+  close_legacy=await legacy(hass,entry,context)
+  try:
+   from .maintenance_local803 import attach
+   close_maintenance=await attach(hass,context)
+  except BaseException:
+   close_legacy();raise
+  def close_partial():close_maintenance();close_legacy()
+  return close_partial
  root=Path(hass.config.path('.storage/cloudpelizzon_compiled627'));registration=None;close_admin=None;bridge=None;ready=None;old_ready=None
  try:
   async def checkpoint(stage):

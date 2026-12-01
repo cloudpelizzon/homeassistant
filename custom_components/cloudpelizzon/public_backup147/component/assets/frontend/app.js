@@ -25,4 +25,13 @@ if(!customElements.get('cp-backup-homolog-v0130'))customElements.define('cp-back
 
 if(!customElements.get('cp-backup-homolog-v0140'))customElements.define('cp-backup-homolog-v0140',class extends CPBackupHomolog {});
 
-if(!customElements.get('cloudpelizzon-backup-v0140'))customElements.define('cloudpelizzon-backup-v0140',class extends CPBackupHomolog {});
+if(!customElements.get('cloudpelizzon-backup-v0140'))customElements.define('cloudpelizzon-backup-v0140',class extends CPBackupHomolog {
+ set hass(value){if(location.pathname==='/cloudpelizzon-backup'){this._hass=value;if(this._platform803)this._platform803.hass=value;}else super.hass=value;}
+ connectedCallback(){
+  if(location.pathname!=='/cloudpelizzon-backup'){super.connectedCallback();return;}
+  this.shadowRoot.innerHTML='<style>:host{display:block;width:100%;min-height:100vh}</style><p role="status">Abrindo a plataforma CloudPelizzon…</p>';
+  import('/cloudpelizzon/frontend/panel.js?v=platform803').then(()=>{
+   if(!this.isConnected)return;const shell=document.createElement('cloudpelizzon-panel');shell.hass=this._hass;this._platform803=shell;this.shadowRoot.replaceChildren(shell);shell.openBackup803();
+  }).catch(()=>{this.shadowRoot.innerHTML='<p role="alert">Não foi possível carregar a plataforma. <a href="/cloudpelizzon">Voltar ao CloudPelizzon</a></p>';});
+ }
+});
