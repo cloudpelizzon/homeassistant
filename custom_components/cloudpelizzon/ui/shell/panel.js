@@ -57334,7 +57334,7 @@ const protectedView=p.showProtectedView;p.showProtectedView=function(...args){cl
   let button=this.shadowRoot.querySelector('[data-backup-nav803]');
   if(!button){button=document.createElement('button');button.dataset.backupNav803='';button.dataset.view='backup';button.innerHTML='<ha-icon icon="mdi:backup-restore"></ha-icon>Backup';button.onclick=()=>this.openBackup803();this.shadowRoot.querySelector('.topbar').append(button);}
   button.hidden=!this.isModuleAllowed('CP-BACKUP');button.style.display=button.hidden?'none':'';
-  for(const view803 of ['licensing','updates']){const utility803=bar803.querySelector('[data-view="'+view803+'"]');if(utility803)bar803.append(utility803);}
+  for(const selector805 of ['[data-view="licensing"]','[data-license-nav]','[data-view="updates"]']){const utility805=bar803.querySelector(selector805);if(utility805)bar803.append(utility805);}
   let section=this.shadowRoot.querySelector('#view-backup');
   if(!section){section=document.createElement('section');section.id='view-backup';section.className='view';this.shadowRoot.append(section);}
   if(this._backup803&&!section.contains(this._backup803))section.append(this._backup803);
