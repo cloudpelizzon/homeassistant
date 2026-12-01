@@ -9177,6 +9177,7 @@ class CloudPelizzonPanel extends HTMLElement {
 
 
 
+      this._backupReceiver804=(data?.modules||[]).find(item=>item.sku==='CP-BACKUP')?.recovery_only===true;
       this._moduleRights=rights;
 
 
@@ -57346,9 +57347,12 @@ const protectedView=p.showProtectedView;p.showProtectedView=function(...args){cl
   const actor=this._hass?.user?.id,seq=this._backupSequence803=(this._backupSequence803||0)+1;
   try{
    if(!await this.loadModuleRights(true)||!this.isModuleAllowed('CP-BACKUP'))return this.show('core');
-   if(!customElements.get('cp-backup-homolog-v0140'))await import('/cloudpelizzon_backup_static/app.js?v=platform803');
+   const receiver=this._backupReceiver804===true,tag=receiver?'cloudpelizzon-backup-receiver147':'cp-backup-homolog-v0140';
+   if(!customElements.get(tag))await import(receiver?'/cloudpelizzon_backup_receiver_static/receiver.js?v=platform804':'/cloudpelizzon_backup_static/app.js?v=platform803');
+   if(!customElements.get(tag))throw Error('backup_component_unavailable');
    if(!this.isConnected||actor!==this._hass?.user?.id||seq!==this._backupSequence803)return;
-   this._backup803 ||= document.createElement('cp-backup-homolog-v0140');this._backup803.hass=this._hass;
+   if(this._backup803&&this._backup803.localName!==tag){this._backup803.remove();this._backup803=null;}
+   this._backup803 ||= document.createElement(tag);this._backup803.hass=this._hass;
    this.ensureBackup803();this.show('backup');
   }catch(_){this.show('core');const core=this.shadowRoot.querySelector('cloudpelizzon-core-panel');core?.toast?.('Não foi possível abrir o Backup. Verifique a instalação e tente novamente.','error');}
  };
