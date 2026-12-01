@@ -22,15 +22,23 @@ async def attach(hass, context):
                        iid=context['trial_id'],core_id=context['core_id'],database=database,
                        timezone_name=hass.config.time_zone)
     runtime=await hass.async_add_executor_job(load)
-    bridge=hass.data['cloudpelizzon_maintenance49'];original=bridge.execute
-    status=hass.data['cloudpelizzon']['core']['status_transport'];ready=status.local_ready
-    async def execute(operation,args,request_id):
-        return await hass.async_add_executor_job(runtime.execute,operation,args,request_id)
-    def local_ready():return set(ready())|({'CP-MAINTENANCE'} if not runtime.closed else set())
-    bridge.execute=execute;status.local_ready=local_ready
-    hass.data['cloudpelizzon_maintenance_local803']=runtime
-    def close():
-        if bridge.execute is execute:bridge.execute=original
-        if status.local_ready is local_ready:status.local_ready=ready
-        runtime.close();hass.data.pop('cloudpelizzon_maintenance_local803',None)
-    return close
+    try:
+        state=hass.data['cloudpelizzon']['maintenance']
+        controllers=[state['remote_controller']] if 'remote_controller' in state else [v['remote_controller'] for v in state.values() if isinstance(v,dict) and 'remote_controller' in v]
+        if len(controllers)!=1 or controllers[0].iid!=runtime.iid:
+            raise PermissionError('matching_native_maintenance_controller_required')
+        client=controllers[0].client;original=client.execute
+        status=hass.data['cloudpelizzon']['core']['status_transport'];ready=status.local_ready
+        def execute(requested,operation,args=None,request_id=None):
+            if requested=='CP-MAINTENANCE':return runtime.execute(operation,args or {},request_id)
+            return original(requested,operation,args,request_id=request_id)
+        def local_ready():return set(ready())|({'CP-MAINTENANCE'} if not runtime.closed else set())
+        client.execute=execute;status.local_ready=local_ready
+        hass.data['cloudpelizzon_maintenance_local803']=runtime
+        def close():
+            if client.execute is execute:client.execute=original
+            if status.local_ready is local_ready:status.local_ready=ready
+            runtime.close();hass.data.pop('cloudpelizzon_maintenance_local803',None)
+        return close
+    except BaseException:
+        runtime.close();raise

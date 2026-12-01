@@ -3,6 +3,7 @@
 - Liga o motor assinado da Manutenção ao banco original após provisionamento explícito. A autorização continua sendo conferida em cada operação.
 - Integra o Backup ao menu da plataforma, incluindo sua abertura pela barra lateral do Home Assistant.
 - Carrega o Backup somente quando aberto e mantém a navegação dos demais módulos.
+- Preserva snapshots completos de Manutenção com limite de 2 MiB; demais requisições mantêm o limite anterior.
 
 ## 8.0.2 - Abertura do Backup e validação do Trial
 
