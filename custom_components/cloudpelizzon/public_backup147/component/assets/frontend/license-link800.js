@@ -1,5 +1,5 @@
 /* Shared activation controls. Authority validates role, customer and license. */
-const tags=['cp-backup-pilot-v091','cp-backup-pilot-v090','cp-backup-pilot-v0130','cp-backup-pilot-v0140','cp-backup-pilot-v0142','cp-backup-homolog-v0147'];
+const tags=['cp-backup-pilot-v091','cp-backup-pilot-v090','cp-backup-pilot-v0130','cp-backup-pilot-v0140','cp-backup-pilot-v0142','cp-backup-homolog-v091','cp-backup-homolog-v090','cp-backup-homolog-v0130','cp-backup-homolog-v0140','cloudpelizzon-backup-v0140'];
 for(const tag of tags)customElements.whenDefined(tag).then(()=>{
  const p=customElements.get(tag).prototype;if(p._license800)return;p._license800=true;const render=p.render,disconnect=p.disconnectedCallback;
  p.render=function(...args){const result=render.apply(this,args);if(this.page!=='settings'||this.shadowRoot.querySelector('[data-license800]'))return result;
