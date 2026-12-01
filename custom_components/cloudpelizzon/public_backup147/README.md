@@ -29,4 +29,4 @@ Manual do cliente: https://documentacao.cloudpelizzon.com.br/backup
 
 ## Estado da publicação
 
-Candidato em revisão. O serviço privado de distribuição comercial depende de sua implantação autorizada; a validação do instalador dentro do HA ainda está pendente. Esta documentação não confirma que o candidato já esteja disponível em produção.
+O serviço privado de distribuição comercial está instalado. O cliente é distribuído na release 7.0.23 do Core, com Backup 0.14.7 e motor 0.2.0. Um restore completo não foi executado para publicar esta revisão; a leitura/hash e a verificação sem restaurar não comprovam uma restauração completa.

@@ -26,6 +26,9 @@ def prepare_component(config):
         if not file.is_file() or '__pycache__' in file.parts:continue
         target=safe(destination/file.relative_to(source));target.parent.mkdir(parents=True,exist_ok=True)
         write(target,file.read_bytes())
+    report=destination/'assets/report_assets/template.xlsx'
+    report.parent.mkdir(parents=True,exist_ok=True)
+    write(report,(destination/'assets/frontend/assets/report-template-v11.xlsx').read_bytes())
     write(destination/'.cloudpelizzon-backup147',b'public-bootstrap-v1\n')
 
 
