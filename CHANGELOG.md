@@ -1,3 +1,9 @@
+## 8.0.0 - Oitavo módulo: Inteligência de Backups
+
+- Adota a versão principal 8 para a chegada do oitavo módulo. O componente Backup permanece 0.14.7 e o aplicativo de recuperação 0.2.0.
+- Inclui ativação da homologação vinculada à produção sem segundo Trial e botão para copiar o código de pareamento.
+- Substitui 7.0.23 como release recomendada; atualizar a plataforma é necessário para disponibilizar os novos controles.
+
 ## 7.0.23 - Backup com Trial de 7 dias e distribuição privada
 
 - Inclui o cliente de instalação do Backup 0.14.7 e a consulta assinada de Trial/licença.
