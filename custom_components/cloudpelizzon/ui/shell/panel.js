@@ -61,7 +61,7 @@ import "/cloudpelizzon/frontend/date-format-r51.js?v=20260928-r51";
 
 
 
-import "/cloudpelizzon-core/frontend/panel.js?v=f7b17deb421d7858c612b546410829a34d8bddd38f892c7488ff09815c06e3b4";
+import "/cloudpelizzon-core/frontend/panel.js?v=22b9b66006b73dcb889fd415b63fdd78d614a8b761ceffbb793ebe8ae612f0c5";
 
 
 
@@ -123,7 +123,7 @@ import "/cloudpelizzon/frontend/optional-modules.js?v=c94ada3393d5";
 
 
 
-import "/cloudpelizzon-updater/frontend/panel.js?v=2321e3c8a37a30e474a9b91c7a981ef1da25d049c7d00a6c3cd3163ec4180e05";
+import "/cloudpelizzon-updater/frontend/panel.js?v=b2ef4d566cf671990b17085c81f7b75032fdf4b052f7407d0d8e2531b60e6916";
 
 
 

@@ -852,6 +852,7 @@ customElements.define('cloudpelizzon-updater-panel',CloudPelizzonUpdaterPanel);
  const render=Panel.prototype.render;
  const base='https://documentacao.cloudpelizzon.com.br/';
  const guides={
+  'CP-BACKUP':['Inteligência de Backups','backup','backup/0.14.7-comercial'],
   'CP-SOLAR':['Inteligência Solar','modulos/solar','energia'],
   'CP-MAINTENANCE':['Manutenção Residencial Preventiva','manutencao','manutencao'],
   'CP-SECURITY':['Central de Segurança','modulos/seguranca','seguranca'],
@@ -878,5 +879,39 @@ customElements.define('cloudpelizzon-updater-panel',CloudPelizzonUpdaterPanel);
   const cards=rows.map(([name,manual,notes])=>'<article class="doc488" style="padding:20px;border:1px solid #236583;border-radius:14px;background:#092638"><strong>'+escape(name)+'</strong>'+(manual?'<p>'+anchor(manual,'Consultar manual')+'</p>'+anchor('notas-de-versao/'+notes,'Notas de versão'):'<p class="muted">Ainda sem manual ou notas de versão próprios na central.</p>')+'</article>').join('');
   section.innerHTML='<h2>Documentação e notas de versão</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px">'+cards+'</div><p>'+anchor('modulos','Ver catálogo de documentação')+'</p>';
   main.append(section);
+ };
+})();
+
+/* Licensed Backup installation is delivered by its private signed package service. */
+(()=>{const p=customElements.get('cloudpelizzon-updater-panel').prototype,render=p.render,load=p.load;
+ p.load=async function(...args){await load.apply(this,args);if(!this.data||!this._hass)return;
+  try{const status=await this.ws('cloudpelizzon/core/status');this._backup801=(status.modules||[]).find(m=>m.sku==='CP-BACKUP')||null;}catch{this._backup801=null;}
+  this.render();
+ };
+ p.installBackup801=async function(button){
+  if(this._backupInstalling801||!confirm('Instalar ou concluir o registro do Backup com a licen\u00e7a desta instala\u00e7\u00e3o? Nenhum Trial ou restore ser\u00e1 iniciado.'))return;
+  this._backupInstalling801=true;button.disabled=true;button.textContent='Instalando Backup...';
+  try{const r=await this.ws('cloudpelizzon/backup/install',{mode:'paid',confirmed:true});
+   alert(r.core_restart_required?'Arquivos preparados. Reinicie o Core em uma janela segura e conclua a instala\u00e7\u00e3o aqui.':r.configuration_status==='create_entry'?'Backup instalado. Abra o m\u00f3dulo.':'Pacote instalado; o registro no Home Assistant ainda precisa ser conclu\u00eddo.');await this.load(false);
+  }catch(e){alert(e.message||'N\u00e3o foi poss\u00edvel instalar o Backup. Confira a licen\u00e7a e a conex\u00e3o.');}
+  finally{this._backupInstalling801=false;if(button.isConnected){button.disabled=false;button.textContent='Instalar m\u00f3dulo';}}
+ };
+ p.render=function(...args){
+  const b=this._backup801;
+  if(this.data&&b?.backup_verified===true&&b.local_installed&&['licensed','trial_active'].includes(b.backup_status)){
+   this.data.components=(this.data.components||[]).map(c=>c.sku==='CP-BACKUP'?{...c,installed:true,version:'0.14.7',signature_verified:true,engine_mode:'local'}:c);
+  }
+  const result=render.apply(this,args);
+  for(const card of this.querySelectorAll?.('.cp-up-components229>article')||[]){
+   if(card.querySelector('.cardhead span')?.textContent.trim()!=='CP-BACKUP')continue;
+   const component=(this.data?.components||[]).find(c=>c.sku==='CP-BACKUP');
+   const docs=document.createElement('p');docs.innerHTML='<a href="https://documentacao.cloudpelizzon.com.br/backup" target="_blank" rel="noopener noreferrer">Manual do Backup</a> \u00b7 <a href="https://documentacao.cloudpelizzon.com.br/notas-de-versao/backup/0.14.7-comercial" target="_blank" rel="noopener noreferrer">Notas de vers\u00e3o</a>';card.append(docs);
+   if(component?.license_active!==true||b?.recovery_only)continue;
+   const button=document.createElement('button');button.type='button';
+   if(b?.backup_verified===true&&b.local_installed){button.textContent='Abrir Backup';button.onclick=()=>{location.href='/cloudpelizzon-backup';};}
+   else{button.textContent='Instalar m\u00f3dulo';button.onclick=()=>this.installBackup801(button);}
+   card.append(button);
+  }
+  return result;
  };
 })();

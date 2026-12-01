@@ -1,3 +1,9 @@
+## 8.0.1 - Apresentação e instalação do Backup
+
+- Mantém o carrossel automático com capa e dez telas, retirando a captura anotada da plataforma. Detalhes mostram apenas dez telas.
+- Corrige o selo de licença e os botões do instalador assinado nos detalhes e nas Atualizações.
+- Inclui manual e notas do Backup no card e na seção de documentação.
+
 ## 8.0.0 - Oitavo módulo: Inteligência de Backups
 
 - Adota a versão principal 8 para a chegada do oitavo módulo. O componente Backup permanece 0.14.7 e o aplicativo de recuperação 0.2.0.
