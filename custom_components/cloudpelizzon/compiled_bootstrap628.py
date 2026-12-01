@@ -61,8 +61,11 @@ async def register(hass,entry,context):
   try:
    from .maintenance_local803 import attach
    close_maintenance=await attach(hass,context)
-  except BaseException:
-   close_legacy();raise
+  except Exception:
+   # An optional module failure must not unload other licensed modules.
+   import logging
+   logging.getLogger(__name__).error('Maintenance local attachment unavailable; other modules preserved')
+   return close_legacy
   def close_partial():close_maintenance();close_legacy()
   return close_partial
  root=Path(hass.config.path('.storage/cloudpelizzon_compiled627'));registration=None;close_admin=None;bridge=None;ready=None;old_ready=None
