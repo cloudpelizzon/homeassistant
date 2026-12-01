@@ -31343,7 +31343,7 @@ class CloudPelizzonPanel extends HTMLElement {
 
 
         <button data-view="inventory"><ha-icon icon="mdi:lan"></ha-icon>Inventário</button>
-        <button data-view="finance" style="${this._paidModules162?.['CP-FINANCE']===true?'':'display:none'}"><ha-icon icon="mdi:finance"></ha-icon>Finanças</button>
+        <button data-view="finance" style="${this._installedModules803?.['CP-FINANCE']===true?'':'display:none'}"><ha-icon icon="mdi:finance"></ha-icon>Finanças</button>
 
 
 
@@ -50750,6 +50750,7 @@ class CloudPelizzonPanel extends HTMLElement {
 
 
     this._paidModules162=Object.fromEntries(modules.map(m=>[m.sku,m?.license?.allowed===true]));
+    this._installedModules803=Object.fromEntries(modules.map(m=>[m.sku,m?.local_installed===true]));
 
 
 
@@ -50873,7 +50874,7 @@ class CloudPelizzonPanel extends HTMLElement {
 
 
 
-  updateRequestCTA161(){const finance=this.shadowRoot?.querySelector('button[data-view="finance"]');if(finance?.style)finance.style.display=this._paidModules162?.["CP-FINANCE"]===true?"":"none";const button=this.shadowRoot?.querySelector("[data-module-request161]");if(button){button.hidden=!this.requestSku161()||this._paidModules162?.[this.requestSku161()]===true;button.dataset.sku=this.requestSku161()||"";}}
+  updateRequestCTA161(){const finance=this.shadowRoot?.querySelector('button[data-view="finance"]');if(finance?.style)finance.style.display=this._installedModules803?.["CP-FINANCE"]===true?"":"none";const button=this.shadowRoot?.querySelector("[data-module-request161]");if(button){button.hidden=!this.requestSku161()||this._paidModules162?.[this.requestSku161()]===true;button.dataset.sku=this.requestSku161()||"";}}
 
 
 
@@ -57332,6 +57333,7 @@ const protectedView=p.showProtectedView;p.showProtectedView=function(...args){cl
   let button=this.shadowRoot.querySelector('[data-backup-nav803]');
   if(!button){button=document.createElement('button');button.dataset.backupNav803='';button.dataset.view='backup';button.innerHTML='<ha-icon icon="mdi:backup-restore"></ha-icon>Backup';button.onclick=()=>this.openBackup803();this.shadowRoot.querySelector('.topbar').append(button);}
   button.hidden=!this.isModuleAllowed('CP-BACKUP');button.style.display=button.hidden?'none':'';
+  for(const view803 of ['licensing','updates']){const utility803=bar803.querySelector('[data-view="'+view803+'"]');if(utility803)bar803.append(utility803);}
   let section=this.shadowRoot.querySelector('#view-backup');
   if(!section){section=document.createElement('section');section.id='view-backup';section.className='view';this.shadowRoot.append(section);}
   if(this._backup803&&!section.contains(this._backup803))section.append(this._backup803);
