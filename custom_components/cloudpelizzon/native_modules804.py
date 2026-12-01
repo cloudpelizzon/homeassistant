@@ -60,6 +60,9 @@ def load_internal(hass, kind):
         if not path.is_relative_to(folder) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise PermissionError('internal_module_integrity')
     name = 'cloudpelizzon_internal804_' + kind
+    for cached in list(sys.modules):
+        if cached == name or cached.startswith(name + '.'):
+            sys.modules.pop(cached, None)
     spec = importlib.util.spec_from_file_location(name, folder / '__init__.py', submodule_search_locations=[str(folder)])
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
