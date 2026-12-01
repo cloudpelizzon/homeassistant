@@ -57328,7 +57328,7 @@ const protectedView=p.showProtectedView;p.showProtectedView=function(...args){cl
 (()=>{'use strict';const p=customElements.get('cloudpelizzon-panel').prototype;
  const render=p.render,propagate=p.propagateHass,connected=p.connectedCallback,load=p.loadModuleRights;
  p.ensureBackup803=function(){
-  if(!this.shadowRoot?.querySelector('.topbar'))return;
+  const bar803=this.shadowRoot?.querySelector('.topbar');if(!bar803||typeof bar803.append!=='function')return;
   let button=this.shadowRoot.querySelector('[data-backup-nav803]');
   if(!button){button=document.createElement('button');button.dataset.backupNav803='';button.dataset.view='backup';button.innerHTML='<ha-icon icon="mdi:backup-restore"></ha-icon>Backup';button.onclick=()=>this.openBackup803();this.shadowRoot.querySelector('.topbar').append(button);}
   button.hidden=!this.isModuleAllowed('CP-BACKUP');button.style.display=button.hidden?'none':'';
