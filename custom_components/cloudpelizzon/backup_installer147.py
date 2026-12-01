@@ -107,10 +107,10 @@ def register(hass,context):
                     result=await hass.async_add_executor_job(install_backup,root,context,message['mode'])
                     result['path']='/cloudpelizzon-backup'
                     try:
-                        flow=await hass.config_entries.flow.async_init('cloudpelizzon_backup',context={'source':'import'},data={})
+                        flow=await hass.config_entries.flow.async_init('cloudpelizzon',context={'source':'import'},data={'_cloudpelizzon_module804':'backup'})
                         result['configuration_status']=flow.get('type')
                         if flow.get('type')=='abort' and flow.get('reason')=='already_configured':
-                            entries=[e for e in hass.config_entries.async_entries('cloudpelizzon_backup') if e.data.get('kind')!='google_drive_oauth']
+                            entries=[e for e in hass.config_entries.async_entries('cloudpelizzon') if e.data.get('_cloudpelizzon_module804')=='backup']
                             if len(entries)==1:
                                 entry=entries[0]
                                 if entry.data.get('receiver_only'):hass.config_entries.async_update_entry(entry,data={k:v for k,v in entry.data.items() if k!='receiver_only'})

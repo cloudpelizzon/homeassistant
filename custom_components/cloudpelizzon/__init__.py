@@ -16,6 +16,10 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    from .native_modules804 import KEY, setup
+    if KEY in entry.data:
+        return await setup(hass, entry)
+
     # Legacy entries retain their entry_id, registries, options and Core store.
     # Ask for the new enrollment consent instead of deleting/recreating them.
     edge = Path(hass.config.path('.storage/cloudpelizzon_edge'))
@@ -53,6 +57,10 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_unload_entry(hass, entry):
+    from .native_modules804 import KEY, unload
+    if KEY in entry.data:
+        return await unload(hass, entry)
+
     state = hass.data.get(DOMAIN)
     manager = state.get(OWNER) if isinstance(state, dict) else None
     if not isinstance(manager, Runtime) or manager.entry.entry_id != entry.entry_id:

@@ -231,3 +231,64 @@ class NativeSetupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['reason'],'reauth_successful')
         self.assertEqual((self.root/'.storage/cloudpelizzon_edge/installation.pem').read_bytes(),before)
         self.assertEqual(entry.data['fleet_installation_id'],saved['installation_id'])
+
+    async def test804_backup_entry_stays_in_cloudpelizzon_without_new_enrollment(self):
+        root = await self.start({'consent': True})
+        self.assertEqual(root['type'], FlowResultType.CREATE_ENTRY)
+        count = len(self.posts)
+        with patch.object(config_entries, '_support_single_config_entry_only', AsyncMock(return_value=False)):
+            result = await self.hass.config_entries.flow.async_init('cloudpelizzon', context={'source': 'import'}, data={'_cloudpelizzon_module804': 'backup'})
+        self.assertEqual(result['type'], FlowResultType.CREATE_ENTRY)
+        self.assertEqual(result['result'].domain, 'cloudpelizzon')
+        self.assertEqual(result['result'].data['_cloudpelizzon_module804'], 'backup')
+        self.assertEqual(len(self.posts), count)
+
+    async def test804_noc_cannot_be_enabled_without_private_provisioning(self):
+        await self.start({'consent': True})
+        with patch.object(config_entries, '_support_single_config_entry_only', AsyncMock(return_value=False)):
+            result = await self.hass.config_entries.flow.async_init('cloudpelizzon', context={'source': 'import'}, data={'_cloudpelizzon_module804': 'backup_guard'})
+        self.assertEqual(result['type'], FlowResultType.ABORT)
+        self.assertEqual(result['reason'], 'module_not_provisioned')
+
+    async def test804_foreign_migration_plan_is_rejected(self):
+        from client81.native_modules804 import read_plan
+        store = self.root / '.storage'
+        store.mkdir(exist_ok=True)
+        (store / 'cloudpelizzon_core.data').write_text(json.dumps({'data': {'installation_id': 'a'*32}}))
+        (store / 'cloudpelizzon_integrations804.json').write_text(json.dumps({'schema': 1, 'core_id': 'b'*32}))
+        with self.assertRaisesRegex(PermissionError, 'module_migration_identity'):
+            read_plan(self.hass)
+
+    async def test804_guard_unload_preserves_active_operation(self):
+        from client81.native_modules804 import unload, RUNTIMES, KEY
+        task = asyncio.create_task(asyncio.Event().wait())
+        entry = types.SimpleNamespace(entry_id='guard804', data={KEY: 'backup_guard'})
+        module = types.SimpleNamespace(DOMAIN='guard804')
+        self.hass.data[RUNTIMES] = {entry.entry_id: ('backup_guard', module)}
+        self.hass.data[module.DOMAIN] = types.SimpleNamespace(task=task)
+        try:
+            self.assertFalse(await unload(self.hass, entry))
+            self.assertFalse(task.cancelled())
+            self.assertIn(module.DOMAIN, self.hass.data)
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    async def test804_native_store_migration_preserves_existing_backup_entry_id(self):
+        from client81.module_migration804 import migrate_document, KEY
+        await self.start({'consent': True})
+        await self.hass.config_entries._store.async_save(self.hass.config_entries._data_to_save())
+        store = self.root / '.storage/core.config_entries'
+        original = json.loads(store.read_bytes())
+        from copy import deepcopy
+        sample = deepcopy(original['data']['entries'][0])
+        sample.update(domain='cloudpelizzon_backup', entry_id='backup804', unique_id='legacy', data={'ha_agent_ids': ['existing']}, options={'existing': True})
+        original['data']['entries'].append(sample)
+        transformed = migrate_document(original, ['backup_guard', 'noc_compat'])
+        backup = next(e for e in transformed['data']['entries'] if e['entry_id'] == 'backup804')
+        self.assertEqual(backup['domain'], 'cloudpelizzon')
+        self.assertEqual(backup['data']['ha_agent_ids'], ['existing'])
+        self.assertEqual(backup['options'], {'existing': True})
+        self.assertEqual(backup['data'][KEY], 'backup')
+        self.assertEqual(original['data']['entries'][-1]['domain'], 'cloudpelizzon_backup')
+        self.assertEqual(migrate_document(transformed, ['backup_guard', 'noc_compat']), transformed)
