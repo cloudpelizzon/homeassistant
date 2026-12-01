@@ -1,3 +1,4 @@
+import './license-link800.js?v=8.0.0';
 import {orderBackupCatalog} from './backup-order.js?v=0.14.7';
 import {renderConsole} from './console.js?v=0.14.7';
 class CPBackupHomolog extends HTMLElement {
