@@ -1,0 +1,44 @@
+{
+  "name": "CP-Backup Recovery Engine",
+  "version": "0.2.0",
+  "slug": "cp_backup_agent",
+  "description": "Motor privado assinado de recuperação do Home Assistant. Requer instalação do Backup pela plataforma CloudPelizzon.",
+  "arch": [
+    "amd64"
+  ],
+  "startup": "services",
+  "boot": "auto",
+  "init": false,
+  "host_network": true,
+  "ingress": true,
+  "ingress_port": 0,
+  "panel_icon": "mdi:backup-restore",
+  "panel_title": "CP-Backup Motor",
+  "panel_admin": true,
+  "hassio_api": true,
+  "hassio_role": "manager",
+  "homeassistant_api": true,
+  "map": [
+    {
+      "type": "backup",
+      "read_only": false
+    },
+    {
+      "type": "homeassistant_config",
+      "read_only": true,
+      "path": "/homeassistant"
+    }
+  ],
+  "options": {
+    "display_name": "Home Assistant",
+    "environment": "production",
+    "tls_port": 9443,
+    "bandwidth_mib": 8
+  },
+  "schema": {
+    "display_name": "str",
+    "environment": "list(production|homologation|recovery)",
+    "tls_port": "port",
+    "bandwidth_mib": "int(1,24)"
+  }
+}

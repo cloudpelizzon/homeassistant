@@ -1700,3 +1700,39 @@ p.closePresentation476=function(...args){const result=close.apply(this,args);if(
   }
  </style>`;};
 })();
+/* Backup commercial actions: all entitlement checks stay on the signed authority. */
+(()=>{'use strict';
+ const p=customElements.get('cloudpelizzon-core-panel').prototype;
+ const state=p.moduleState229,card=p.moduleCard229,start=p.v2StartTrial,bind=p.bind;
+ p.moduleState229=function(m){
+  if(m?.sku!=='CP-BACKUP')return state.call(this,m);
+  if(m.backup_verified!==true)return 'unknown';
+  if(m.backup_status==='licensed')return m.local_installed?'local':'pending';
+  if(m.backup_status==='trial_active')return m.trial?.blocks_at&&Date.parse(m.trial.blocks_at)>Date.now()?'trial':'expired';
+  if(m.backup_status==='trial_available')return 'available';
+  if(['trial_blocked','trial_removal_due','trial_used_other_installation'].includes(m.backup_status))return 'expired';
+  return 'unknown';
+ };
+ p.moduleCard229=function(m){
+  let html=card.call(this,m);if(m?.sku!=='CP-BACKUP')return html;
+  const s=this.moduleState229(m);
+  if(s==='pending')html=html.replace('data-private-details213="CP-BACKUP"','data-backup-install147="paid"');
+  if(s==='trial'&&!m.local_installed)html=html.replace(/data-open="[^"]*"/,'data-backup-install147="trial"').replace('Abrir teste','Concluir instalação do teste');
+  return html;
+ };
+ p.installBackup147=async function(mode){
+  if(this._backupInstalling147)return;
+  const text=mode==='trial'?'Iniciar ou retomar o teste de 7 dias do Backup? O prazo começa na ativação e não reinicia em uma reinstalação. Nenhum restore será executado.':'Instalar o Backup usando a licença já vinculada a esta instalação? Nenhum restore será executado.';
+  if(!confirm(text))return;
+  this._backupInstalling147=true;
+  try{
+   this.toast('Preparando o Backup. Aguarde a instalação do pacote assinado.');
+   const result=await this._hass.callWS({type:'cloudpelizzon/backup/install',mode,confirmed:true});
+   await this.load();
+   this.toast(result.prepared?'Preparação concluída. Reinicie o Core em uma janela segura e clique novamente para ativar. O Trial ainda não foi iniciado.':result.configuration_status==='create_entry'?'Backup instalado. Abra o módulo para conectar seus destinos.':'Pacote instalado. Reinicie o Core em uma janela segura para concluir o registro do Backup.');
+  }catch(e){this.toast(e.message||'Não foi possível instalar o Backup.','error');}
+  finally{this._backupInstalling147=false;}
+ };
+ p.v2StartTrial=async function(sku){return sku==='CP-BACKUP'?this.installBackup147('trial'):start.call(this,sku);};
+ p.bind=function(...args){const result=bind.apply(this,args);this.shadowRoot.querySelectorAll('[data-backup-install147]').forEach(el=>el.addEventListener('click',()=>this.installBackup147(el.dataset.backupInstall147)));return result;};
+})();

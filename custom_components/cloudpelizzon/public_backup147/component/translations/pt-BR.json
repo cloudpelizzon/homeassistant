@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Reconectar Google Drive",
+        "description": "Autorize novamente a mesma conta que possui os backups."
+      }
+    },
+    "abort": {
+      "install_from_platform": "Instale primeiro o Backup pela plataforma CloudPelizzon.",
+      "backup_environment_unavailable": "A instalação do Backup não está disponível.",
+      "google_access_not_configured": "Confira o consentimento e o acesso à API do Google Drive.",
+      "wrong_google_account": "Use a mesma conta vinculada à conexão anterior."
+    }
+  }
+}
