@@ -213,7 +213,7 @@
       "read_operation": null,
       "runtime_adapter": "backup147",
       "migration_adapter": null,
-      "release_manifest_sha256": "67427d94eace881be38c0bddddd0b6b63db67855d83bbf98c4bac7be2e14935f",
+      "release_manifest_sha256": "62c37c17788dfb4fb093edad40b35b7c299216139368f9524aa2a277a934acee",
       "source_status": "signed_candidate"
     },
     {

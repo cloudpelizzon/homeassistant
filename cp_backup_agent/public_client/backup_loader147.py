@@ -30,7 +30,14 @@ def package_folder(state_root, *, public_key):
             if not re.fullmatch('[a-f0-9]{64}', version) or record['public_key'] != public_key or record['test_only'] is not False:
                 raise PermissionError('backup_installation_marker_invalid')
             folder = safe(root / 'libraries' / 'CP-BACKUP' / version)
-            if safe(record['folder']) != folder:
+            declared=Path(record['folder'])
+            relative=Path('libraries')/'CP-BACKUP'/version
+            if declared.is_absolute():
+                # Core writes /config while the app maps the same tree at /homeassistant.
+                mapped=Path('/config/.storage/cloudpelizzon_compiled627')/relative
+                if safe(declared)!=folder and not (str(root)=='/homeassistant/.storage/cloudpelizzon_compiled627' and declared==mapped):
+                    raise PermissionError('backup_installation_folder_invalid')
+            elif declared!=relative:
                 raise PermissionError('backup_installation_folder_invalid')
             packet = json.loads(safe(folder / 'manifest.json').read_bytes())
             if hashlib.sha256(canonical(packet['manifest'])).hexdigest() != version:
@@ -40,7 +47,7 @@ def package_folder(state_root, *, public_key):
 
 class Namespace:
 
-    def __init__(self, folder, *, sku, public_key, state_root, allow_test=False, entry=None, observe_only=False):
+    def __init__(self, folder, *, sku, public_key, state_root, allow_test=False, entry=None, observe_only=False, receiving=False):
         self.folder = safe(folder)
         self.sku = sku
         self.closed = True
@@ -65,29 +72,35 @@ class Namespace:
             raise PermissionError('backup_entry_scope')
         binary = safe(self.folder / (selected + '.' + m['abi'] + '.so'))
         digest = m['files'][binary.name]
+        if receiving and selected!='cp_backup_motor147':raise PermissionError('receiver_cannot_load_full_module')
         state = safe(state_root)
-        grant = json.loads((state / sku / 'license.json').read_bytes())
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key)).verify(base64.b64decode(grant['signature'], validate=True), ENTITLEMENT + canonical(grant['claims']))
+        grant = json.loads((state / sku / ('recovery-license.json' if receiving else 'license.json')).read_bytes())
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key)).verify(base64.b64decode(grant['signature'], validate=True), (b'CP-BACKUP-RECEIVER147-V1\n' if receiving else ENTITLEMENT) + canonical(grant['claims']))
         from .backup_access147 import validate_backup_access
         claims = grant['claims']
         identity = json.loads((state / 'identity.json').read_bytes())
-        if identity != {'core_id':claims.get('core_id'),'installation_id':claims.get('installation_id')} or claims.get('sku') != sku:
-            raise PermissionError('backup_identity_binding')
-        now = int(time.time())
-        if (claims.get('schema') != 'cp.compiled.entitlement627.v1'
-                or type(claims.get('issued_at')) is not int or claims['issued_at'] > now+30
-                or type(claims.get('not_before')) is not int or claims['not_before'] > now):
+        from .backup_host147 import hardware_fingerprint
+        prefix = 'receiver_' if receiving else ''
+        expected_identity={'core_id':claims.get('receiver_core_id' if receiving else 'core_id'),'installation_id':claims.get('receiver_id' if receiving else 'installation_id')}
+        if identity!=expected_identity or claims.get('sku')!=sku:raise PermissionError('backup_identity_binding')
+        now=int(time.time());expiry=claims.get('expires_at')
+        if (type(claims.get('issued_at')) is not int or claims['issued_at']>now+30 or expiry is not None and (type(expiry) is not int or not observe_only and now>=expiry)):
             raise PermissionError('backup_entitlement_time')
-        expiry = claims.get('expires_at')
-        if expiry is not None and (type(expiry) is not int or not observe_only and now >= expiry):
-            raise PermissionError('backup_entitlement_expired')
-        keyfile = safe(state / 'installation.key')
-        if keyfile.stat().st_mode & 0o077 or keyfile.stat().st_uid != os.geteuid():
-            raise PermissionError('backup_private_installation_key')
-        key = Ed25519PrivateKey.from_private_bytes(keyfile.read_bytes())
-        challenge = os.urandom(32)
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(claims['installation_public_key'])).verify(key.sign(challenge),challenge)
-        validate_backup_access(claims, claims['issued_at'] if observe_only else int(time.time()))
+        if receiving:
+            if (claims.get('schema')!='cp.backup.receiver147.v1' or claims.get('edition')!='recovery'
+                    or expiry is None or expiry>claims['issued_at']+86400
+                    or set(claims.get('operations',[]))!={'recovery.receive','recovery.verify','recovery.restore','recovery.observe','recovery.cancel'}):
+                raise PermissionError('receiver_scope_invalid')
+            host=claims.get('hardware_fingerprint');local_public=claims['receiver_public_key']
+        else:
+            if claims.get('schema')!='cp.compiled.entitlement627.v1' or type(claims.get('not_before')) is not int or claims['not_before']>now:raise PermissionError('backup_entitlement_time')
+            validate_backup_access(claims,claims['issued_at'] if observe_only else now)
+            host=claims.get('product',{}).get('hardware_fingerprint');local_public=claims['installation_public_key']
+        if host!=hardware_fingerprint():raise PermissionError('backup_hardware_identity_mismatch')
+        keyfile=safe(state/'installation.key')
+        if keyfile.stat().st_mode&0o077 or keyfile.stat().st_uid!=os.geteuid():raise PermissionError('backup_private_installation_key')
+        key=Ed25519PrivateKey.from_private_bytes(keyfile.read_bytes());challenge=os.urandom(32)
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(local_public)).verify(key.sign(challenge),challenge)
         with LOCK:
             current = sys.modules.get(selected)
             if current is not None:
@@ -110,7 +123,8 @@ class Namespace:
         self.manifest = m
         self.closed = False
         self.guard = importlib.import_module('_cp_backup_guard147')
-        if not observe_only:self.guard.verify(sku)
+        if not observe_only:
+            self.guard.verify_receiver() if receiving else self.guard.verify(sku)
 
     def load(self, path):
         if self.closed or not isinstance(path, str) or (not path.endswith('.py')) or path.startswith('/') or ('..' in Path(path).parts):

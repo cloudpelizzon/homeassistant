@@ -17,8 +17,15 @@ class BackupFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler,domain=DOMAI
     async def async_step_import(self,user_input):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
-        namespace=await self.hass.async_add_executor_job(load_module,self.hass);namespace.close()
-        return self.async_create_entry(title='Inteligência de Backups',data={})
+        receiver=bool(user_input and user_input.get('receiver_only'))
+        if receiver:
+            from custom_components.cloudpelizzon.backup_recovery147 import receiver_status
+            from pathlib import Path
+            status=await self.hass.async_add_executor_job(receiver_status,Path(self.hass.config.path('.storage/cloudpelizzon_compiled627')))
+            if not status or not status['active']:return self.async_abort(reason='install_from_platform')
+        else:
+            namespace=await self.hass.async_add_executor_job(load_module,self.hass);namespace.close()
+        return self.async_create_entry(title='Inteligência de Backups',data={'receiver_only':True} if receiver else {})
     async def async_step_user(self,user_input=None):
         parents=[entry for entry in self._async_current_entries() if entry.data.get('kind')!=GOOGLE_KIND]
         if len(parents)!=1:return self.async_abort(reason='install_from_platform')

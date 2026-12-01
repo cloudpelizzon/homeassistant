@@ -30,3 +30,14 @@ Manual do cliente: https://documentacao.cloudpelizzon.com.br/backup
 ## Estado da publicação
 
 O serviço privado de distribuição comercial está instalado. O cliente é distribuído na release 7.0.23 do Core, com Backup 0.14.7 e motor 0.2.0. Um restore completo não foi executado para publicar esta revisão; a leitura/hash e a verificação sem restaurar não comprovam uma restauração completa.
+
+## Ativação vinculada produção e homologação
+
+A licença inclui **um HA principal e um destino limitado à recuperação**, do mesmo cliente. A homologação fica ativada por essa autorização, sem um segundo Trial.
+
+1. No cartão do Backup na plataforma da homologação, clique em **Gerar chave de ativação do destino** e copie a chave.
+2. Na produção, clique em **Ativar homologação pela produção**, cole a chave e confirme. Mantenha a tela do destino aberta.
+3. A homologação receberá o pacote restrito e mostrará **Destino ativado**. Se indicado, registre o menu com um reinício seguro do Core.
+4. Instale/inicie o aplicativo de recuperação. O pareamento de transferência é separado da licença e pode ser concluído posteriormente no Restore; há botão **Copiar código** nessa tela.
+
+A chave inicial expira em dez minutos. O vínculo autorizado permanece; a autorização local é renovada conforme o direito da produção. No Trial da origem, o destino não recebe prazo adicional. O destino tem somente recebimento, verificação, restauração, observação e cancelamento de preparos; não possui catálogo, integrações ou rotinas completas. Restaurar a identidade do principal em outro hardware não libera outro módulo completo. Trocar destino exige revogar o anterior. Promoção a principal não é automática.

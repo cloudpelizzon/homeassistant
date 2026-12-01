@@ -93,7 +93,7 @@ def _install(response,archive,*,root,sku,public_key,core_id,iid,allow_test=False
  try:
   write(state/'license.json',canonical(grant))
   if sku=='CP-INVENTORY':write(state/'inventory-entitlement.json',canonical(response['inventory_entitlement']))
-  updated=json.loads(canonical(old));updated['modules'][sku]={'folder':str(destination),'version':version,'public_key':public_key,'test_only':manifest['test_only']}
+  updated=json.loads(canonical(old));updated['modules'][sku]={'folder':str(Path('libraries')/sku/version),'version':version,'public_key':public_key,'test_only':manifest['test_only']}
   write(marker,canonical(updated))
  except BaseException:
   write(marker,canonical(old))

@@ -19,6 +19,13 @@ def register(hass,context,bridge):
         nonlocal cache,cached_at
         result=await original(command,args,active=active)
         if closed or command!='cloudpelizzon/core/status':return result
+        try:
+            from .backup_recovery147 import receiver_status
+            receiver=await hass.async_add_executor_job(receiver_status,root,context)
+        except Exception:receiver=None
+        if receiver:
+            module={'sku':'CP-BACKUP','name':'Inteligência de Backups','path':'/cloudpelizzon-backup','description':'Destino de recuperação vinculado à licença da produção, sem Trial próprio.','lifecycle':'developed','installed':True,'local_installed':True,'recovery_only':True,'recovery_panel_ready':bool(hass.data.get('cloudpelizzon_backup')),'backup_verified':True,'backup_status':'recovery_active' if receiver['active'] else 'recovery_expired','license':{'allowed':receiver['active'],'status':'recovery','edition':'recovery','expires_at':receiver['expires_at']},'principal_id':receiver['principal_id']}
+            return {**result,'modules':[*[row for row in result.get('modules',[]) if row['sku']!='CP-BACKUP'],module]}
         now=int(time.time());state='unverified';claims=None;installed=False
         try:
             claims=await hass.async_add_executor_job(local)

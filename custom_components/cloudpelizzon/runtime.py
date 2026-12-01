@@ -132,6 +132,8 @@ class Runtime:
             self.closers.append(await register_private_installer(self.hass, self.entry, context))
             from .backup_installer147 import register as register_backup_installer
             self.closers.append(register_backup_installer(self.hass, context))
+            from .backup_recovery147 import register as register_recovery_onboarding
+            self.closers.append(register_recovery_onboarding(self.hass, context))
             from .backup_registration147 import register as register_backup_catalog
             self.closers.append(register_backup_catalog(self.hass, context, self.bridge))
             from .finance_installer661 import register as register_finance_installer

@@ -1706,6 +1706,7 @@ p.closePresentation476=function(...args){const result=close.apply(this,args);if(
  const state=p.moduleState229,card=p.moduleCard229,start=p.v2StartTrial,bind=p.bind;
  p.moduleState229=function(m){
   if(m?.sku!=='CP-BACKUP')return state.call(this,m);
+  if(m.recovery_only)return m.backup_status==='recovery_active'?'local':'unknown';
   if(m.backup_verified!==true)return 'unknown';
   if(m.backup_status==='licensed')return m.local_installed?'local':'pending';
   if(m.backup_status==='trial_active')return m.trial?.blocks_at&&Date.parse(m.trial.blocks_at)>Date.now()?'trial':'expired';
@@ -1735,4 +1736,63 @@ p.closePresentation476=function(...args){const result=close.apply(this,args);if(
  };
  p.v2StartTrial=async function(sku){return sku==='CP-BACKUP'?this.installBackup147('trial'):start.call(this,sku);};
  p.bind=function(...args){const result=bind.apply(this,args);this.shadowRoot.querySelectorAll('[data-backup-install147]').forEach(el=>el.addEventListener('click',()=>this.installBackup147(el.dataset.backupInstall147)));return result;};
+})();
+/* One principal plus one same-customer recovery destination. No new Trial on destination. */
+(()=>{'use strict';const p=customElements.get('cloudpelizzon-core-panel').prototype,card=p.moduleCard229,bind=p.bind;
+ p.moduleCard229=function(m){
+  if(m?.sku==='CP-BACKUP'&&m.recovery_only){const active=m.backup_status==='recovery_active';return '<article class="cp-card229 '+(active?'local':'unknown')+'"><div class="cp-card-head229"><small>CP-BACKUP</small><span class="cp-badge229 '+(active?'local':'unknown')+'">'+(active?'Destino ativado':'Verificar autorização')+'</span></div><div class="cp-card-preview229">'+this.renderHomeCarousel(m.sku)+'</div><div class="cp-card-body229"><h3>Inteligência de Backups · Recuperação</h3><p>Ativado pela licença da produção. Sem Trial próprio e sem liberar um segundo módulo completo.</p><div class="cp-card-actions229">'+(m.recovery_panel_ready?'<button class="primary" data-open="/cloudpelizzon-backup">Abrir módulo de recuperação</button>':'<button class="primary" data-backup-open-receiver147>Abrir motor de recuperação</button>')+'<button class="secondary" data-backup-recovery147="challenge">Gerar nova chave de ativação</button><button class="secondary" data-detail="CP-BACKUP">Ver detalhes</button></div></div></article>';}
+  let html=card.call(this,m);if(m?.sku!=='CP-BACKUP')return html;
+  const primary=['local','trial'].includes(this.moduleState229(m))&&m.local_installed;
+  const controls=primary?'<button class="secondary" data-backup-recovery147="authorize">Ativar homologação pela produção</button><button class="secondary" data-backup-recovery147="revoke">Revogar destino</button>':'<button class="secondary" data-backup-recovery147="challenge">Gerar chave de ativação do destino</button>';
+  return html.replace('</article>','<div class="cp-card-actions229" style="padding:0 18px 18px">'+controls+'</div></article>');
+ };
+ p.recoveryMotor147=async function(action,payload={}){
+  const raw=await this._hass.callWS({type:'supervisor/api',endpoint:'/addons',method:'get'}),apps=raw.addons||raw.data?.addons||[];
+  const candidates=apps.filter(a=>String(a.slug||'').endsWith('_cp_backup_agent')&&Number(String(a.version||'0.0').split('.')[1])>=2);
+  if(candidates.length!==1)throw Error('Instale ou atualize CP-Backup Recovery Engine pela loja de Apps deste HA. O vínculo de licença já autorizado é preservado.');
+  const slug=candidates[0].slug;
+  if(candidates[0].state!=='started')await this._hass.callWS({type:'supervisor/api',endpoint:'/addons/'+slug+'/start',method:'post',timeout:120});
+  const info=await this._hass.callWS({type:'supervisor/ingress/info',slug}),auth=await this._hass.callWS({type:'supervisor/ingress/session',slug});
+  const url=new URL(info.ingress_url,location.origin);
+  if(url.origin!==location.origin||!url.pathname.startsWith('/api/hassio_ingress/')||typeof auth.session!=='string'||/[;\r\n]/.test(auth.session))throw Error('O HA não forneceu um ingresso autenticado válido.');
+  document.cookie='ingress_session='+auth.session+'; Path=/; SameSite=Strict'+(location.protocol==='https:'?'; Secure':'');
+  if(action==='open')return {url:url.pathname};
+  const response=await fetch(url.pathname.replace(/\/?$/,'/')+'control/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error('O motor ainda não respondeu ao vínculo. Confira se há somente uma instância ativa e tente concluir o vínculo novamente.');
+  return response.json();
+ };
+ p.openRecoveryReceiver147=async function(){
+  try{const result=await this.recoveryMotor147('open'),dialog=document.createElement('dialog');dialog.style.cssText='width:92vw;max-width:1500px;height:88vh;background:#0b1624;color:#edf8ff;border:1px solid #36718a;border-radius:12px;padding:12px';dialog.innerHTML='<button style="margin-bottom:10px" data-close>Fechar recuperação</button><iframe title="Destino de recuperação ativado" style="width:100%;height:calc(100% - 50px);border:0" src="'+this.esc(result.url)+'"></iframe>';dialog.querySelector('[data-close]').onclick=()=>{dialog.close();dialog.remove();};dialog.addEventListener('cancel',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();}catch(error){this.toast(error.message||'Confira o motor de recuperação.','error');}
+ };
+ p.recoverySetup147=async function(operation){
+  const call=(operation,code='')=>this._hass.callWS({type:'cloudpelizzon/backup/recovery',operation,code,confirmed:true});
+  try{
+   if(operation==='revoke'){
+    if(!confirm('Revogar o destino de recuperação desta licença? Novos restores serão recusados; backups e restores já aceitos pelo HA serão preservados.'))return;
+    await call('revoke');this.toast('Destino revogado. Nenhum arquivo foi excluído.');return;
+   }
+   if(operation==='authorize'){
+    const code=prompt('Cole o código gerado no outro HA em “Preparar este HA para receber”. Ele precisa pertencer ao mesmo cliente. A licença permite um único destino de recuperação.');
+    if(!code)return;await call('authorize',code.trim());this.toast('Destino autorizado. Mantenha as duas telas abertas: o motor será pareado automaticamente.');
+    clearInterval(this._recoveryLink147);let linking=false,until=Date.now()+600000;
+    this._recoveryLink147=setInterval(async()=>{
+     if(linking)return;if(Date.now()>until||!this.isConnected){clearInterval(this._recoveryLink147);return;}linking=true;
+     try{const pending=await call('fetch_pair');if(!pending.pending){await this.recoveryMotor147('pair',{enrollment:pending.enrollment});clearInterval(this._recoveryLink147);this.toast('Módulo de homologação ativado pela licença da produção. Pareamento de transferência também concluído.');}}
+     catch(e){clearInterval(this._recoveryLink147);this.toast('O destino foi autorizado pela licença da produção. O pareamento de transferência pode ser concluído depois no Restore.');}finally{linking=false;}
+    },5000);return;
+   }
+   if(!confirm('Preparar este HA somente para receber uma recuperação, sem liberar outro módulo completo? A autorização deve ser concedida pelo HA principal do mesmo cliente. Nenhum restore ou Trial será iniciado.'))return;
+   const result=await call('challenge'),dialog=document.createElement('dialog');dialog.style.cssText='max-width:760px;width:90vw;background:#102334;color:#edf8ff;border:1px solid #36718a;border-radius:14px;padding:24px';
+   dialog.innerHTML='<h2>Destino de recuperação</h2><p>1. Copie este código. 2. No HA principal, clique em “Vincular destino de recuperação” e cole-o. 3. Mantenha esta tela aberta para receber a autorização.</p><textarea readonly rows="8" style="width:100%;box-sizing:border-box;background:#081723;color:#d8f7ff;padding:12px" aria-label="Código do destino">'+this.esc(result.code)+'</textarea><p><button data-copy>Copiar código</button> <button data-close>Fechar</button></p><p data-status role="status">Aguardando autorização do principal. A chave expira em dez minutos.</p><p>Após a autorização, instale e inicie CP-Backup Recovery Engine na loja de Apps. Repositório: <code>https://github.com/cloudpelizzon/homeassistant</code>. O destino terá somente funções de recuperação.</p>';
+   document.body.appendChild(dialog);dialog.showModal();let timer=null,busy=false;
+   const close=()=>{clearInterval(timer);dialog.close();dialog.remove();};dialog.querySelector('[data-close]').onclick=close;dialog.addEventListener('cancel',close);
+   dialog.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(result.code);}catch{dialog.querySelector('textarea').select();}};
+   timer=setInterval(async()=>{
+    if(busy||!dialog.isConnected)return;if(Date.now()/1000>=result.expires_at){clearInterval(timer);dialog.querySelector('[data-status]').textContent='Chave expirada. Feche e gere uma nova chave.';return;}busy=true;
+    try{const r=await call('accept');if(!r.pending){clearInterval(timer);dialog.querySelector('[data-status]').textContent='Destino de recuperação ativado pela licença da produção, sem novo Trial.'+(r.core_restart_required?' Reinicie o Core em uma janela segura para registrar o menu do módulo.':' Abra o módulo para recuperar backups.');try{const pair=await this.recoveryMotor147('pair-code',{});await call('publish_pair',pair.enrollment);dialog.querySelector('[data-status]').textContent+=' Pareamento de transferência encaminhado ao principal.';}catch{dialog.querySelector('[data-status]').textContent+=' Instale/inicie o motor; o pareamento de transferência pode ser realizado depois em Restore.';}await this.load();}}
+    catch(e){clearInterval(timer);dialog.querySelector('[data-status]').textContent=e.message||'Não foi possível concluir a autorização.';}finally{busy=false;}
+   },5000);
+  }catch(e){this.toast(e.message||'Não foi possível configurar a recuperação.','error');}
+ };
+ p.bind=function(...args){const result=bind.apply(this,args);this.shadowRoot.querySelectorAll('[data-backup-recovery147]').forEach(b=>b.addEventListener('click',()=>this.recoverySetup147(b.dataset.backupRecovery147)));this.shadowRoot.querySelector('[data-backup-open-receiver147]')?.addEventListener('click',()=>this.openRecoveryReceiver147());return result;};
 })();

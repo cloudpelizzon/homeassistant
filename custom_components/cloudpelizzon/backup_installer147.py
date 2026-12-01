@@ -6,9 +6,10 @@ from homeassistant.components import websocket_api
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from .backup_activation147 import HTTPSActivation,install,write
 from .backup_loader147 import canonical,safe
+from .backup_host147 import hardware_fingerprint
 from .compiled_release628 import PUBLIC_KEY
 SKU='CP-BACKUP'
-RELEASE='67427d94eace881be38c0bddddd0b6b63db67855d83bbf98c4bac7be2e14935f'
+RELEASE='62c37c17788dfb4fb093edad40b35b7c299216139368f9524aa2a277a934acee'
 HOST='portal.cloudpelizzon.com.br'
 COMMAND='cloudpelizzon/backup/install'
 STATUS_DOMAIN=b'CP-BACKUP-STATUS147\n'
@@ -48,7 +49,7 @@ def install_backup(root,context,mode):
     nested=native._sign({'installation_id':context['trial_id'],'sku':SKU,'nonce':secrets.token_hex(32),'timestamp':now},prefix=b'CP-TRIAL-V2-START\n') if mode=='trial' else None
     request=native._sign({'protocol':'cp.backup.install.v1','installation_id':context['trial_id'],'sku':SKU,'mode':mode,
         'installation_public_key':public,'manifest_sha256':RELEASE,'abi':sysconfig.get_config_var('SOABI'),
-        'architecture':platform.machine(),'nonce':secrets.token_hex(32),'timestamp':now,'trial_request':nested})
+        'architecture':platform.machine(),'nonce':secrets.token_hex(32),'timestamp':now,'trial_request':nested,'hardware_fingerprint':hardware_fingerprint()})
     delivered=HTTPSActivation(HOST,path='/custom/cloudpelizzon/backup_install147.php')(request)
     response=delivered['response'];manifest=response['package']['manifest']
     if hashlib.sha256(canonical(manifest)).hexdigest()!=RELEASE:raise PermissionError('reviewed_backup_release_required')
@@ -108,6 +109,13 @@ def register(hass,context):
                     try:
                         flow=await hass.config_entries.flow.async_init('cloudpelizzon_backup',context={'source':'import'},data={})
                         result['configuration_status']=flow.get('type')
+                        if flow.get('type')=='abort' and flow.get('reason')=='already_configured':
+                            entries=[e for e in hass.config_entries.async_entries('cloudpelizzon_backup') if e.data.get('kind')!='google_drive_oauth']
+                            if len(entries)==1:
+                                entry=entries[0]
+                                if entry.data.get('receiver_only'):hass.config_entries.async_update_entry(entry,data={k:v for k,v in entry.data.items() if k!='receiver_only'})
+                                await hass.config_entries.async_reload(entry.entry_id)
+                                result['configuration_status']='create_entry' if hass.data.get('cloudpelizzon_backup') and not hass.data['cloudpelizzon_backup'].get('receiver_only') else 'restart_required'
                     except Exception:
                         # The signed installation is committed. Preserve it and report that
                         # configuration needs attention; never claim a second activation.
