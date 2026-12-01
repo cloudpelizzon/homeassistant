@@ -23,6 +23,8 @@ jobs:
           persist-credentials: false
       - name: Verify reviewed public hashes and reject sensitive artifacts
         run: python3 tools/verify_public_tree.py
+      - name: Backup gallery and licensed installation flow
+        run: node tests/public-client/test_backup801.cjs
       - name: Inventory reports, capture, audit and safe refresh regressions
         run: |
           python3 tests/inventory-improvements/run_checks.py
