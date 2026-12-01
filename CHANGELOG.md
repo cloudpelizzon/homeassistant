@@ -1,3 +1,9 @@
+## 8.0.2 - Abertura do Backup e validação do Trial
+
+- Corrige Abrir módulo para acessar o painel nativo do Backup.
+- Confere consentimento explícito, retomada do Trial e bloqueio no vencimento pela interface. O prazo permanece sob controle da autoridade privada.
+- Preserva dados, agendas, retenções e arquivos de backup.
+
 ## 8.0.1 - Apresentação e instalação do Backup
 
 - Mantém o carrossel automático com capa e dez telas, retirando a captura anotada da plataforma. Detalhes mostram apenas dez telas.
