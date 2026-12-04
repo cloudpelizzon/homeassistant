@@ -1,0 +1,17 @@
+name: CloudPelizzon Alexa Audio
+version: 0.2.0
+slug: cp_alexa_audio
+description: Canais locais de audio do modulo CP-ALEXA
+arch: [amd64, aarch64]
+startup: application
+boot: auto
+init: false
+host_network: true
+options:
+  key: ""
+  ma_host: "127.0.0.1"
+  installation_id: ""
+schema:
+  key: password
+  ma_host: str
+  installation_id: str
