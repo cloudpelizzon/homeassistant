@@ -1,0 +1,9 @@
+{
+  "files": {
+    "Dockerfile": "0b6cc0a1b3a53e3b1d174fda007091def1f5d1fe60e79349b5737743970692b6",
+    "audio_agent18.py": "30ddd9211b9a03bb080c45098f98b5da038642469d52de025128547d7612016f",
+    "config.yaml": "7d21d468f197222277759ac26001f52cb9756be4b1077090621b44bfcc107a44",
+    "run.py": "fc7b32abbbfcf1e3f2771e6b5ce18704a34db1aed94659798d5a3e337eaa8e73"
+  },
+  "version": "0.2.1"
+}
