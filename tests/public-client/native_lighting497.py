@@ -44,7 +44,7 @@ class LightingTests(unittest.IsolatedAsyncioTestCase):
    await hass.async_stop()
 
  async def test499_full_runtime_registration_chain_starts_and_unloads_without_activation(self):
-  from client81 import runtime,profile_client229,lighting_controls240,module_registration298
+  from client81 import runtime,profile_client229,lighting_controls240,module_registration298,alexa_distribution53
   with tempfile.TemporaryDirectory(dir='/tmp') as folder:
    hass=HomeAssistant(folder);hass.data[websocket_api.DOMAIN]={}
    hass.config_entries=types.SimpleNamespace(async_forward_entry_setups=AsyncMock(),async_unload_platforms=AsyncMock(return_value=True))
@@ -52,7 +52,7 @@ class LightingTests(unittest.IsolatedAsyncioTestCase):
    client=types.SimpleNamespace(_iid='synthetic-lighting',status=lambda:self.fail('no remote status'),activate=lambda *a:self.fail('no activation'))
    context={'client':client,'core_id':'a'*32,'trial_id':'synthetic-lighting'}
    handoff=types.SimpleNamespace(close=lambda:None)
-   patches=[patch.object(runtime,'load_context',AsyncMock(return_value=context)),patch.object(runtime,'onboarding',AsyncMock(return_value=handoff)),patch.object(runtime,'automation_ui',AsyncMock(return_value=lambda:None)),patch.object(runtime,'security_ui',AsyncMock(return_value=lambda:None)),patch.object(runtime.frontend,'register',AsyncMock(return_value=lambda:None)),patch.object(module_registration298,'register',AsyncMock(return_value=lambda:None)),patch.object(runtime.fleet_reporter,'start',return_value=lambda:None)]
+   patches=[patch.object(runtime,'load_context',AsyncMock(return_value=context)),patch.object(runtime,'onboarding',AsyncMock(return_value=handoff)),patch.object(runtime,'automation_ui',AsyncMock(return_value=lambda:None)),patch.object(runtime,'security_ui',AsyncMock(return_value=lambda:None)),patch.object(runtime.frontend,'register',AsyncMock(return_value=lambda:None)),patch.object(module_registration298,'register',AsyncMock(return_value=lambda:None)),patch.object(alexa_distribution53,'register',AsyncMock(return_value=lambda:None)),patch.object(runtime.fleet_reporter,'start',return_value=lambda:None)]
    for p in patches:p.start()
    try:
     manager=runtime.Runtime(hass,entry,factories={});await manager.start()
