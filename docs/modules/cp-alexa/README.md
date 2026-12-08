@@ -1,6 +1,6 @@
 # CP-ALEXA
 
-O módulo **0.5.3** é instalado pelo cliente oficial **CloudPelizzon 8.0.6**, disponível no HACS/Marketplace.
+O módulo **0.5.3** é instalado pelo cliente oficial **CloudPelizzon 9.0.6**, disponível no HACS/Marketplace.
 
 - [Instalação e atualização](instalacao.md)
 - [Trial de 7 dias e contratação](trial-e-contratacao.md)
