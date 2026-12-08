@@ -1,3 +1,11 @@
+# CloudPelizzon 9.0.8 — 08/12/2026
+
+Corrige a atualização pelo Marketplace: a 9.0.7 tinha 106.035.418 bytes descompactados, acima do limite de 104.857.600 bytes (100 MiB). O Marketplace rejeitava a extração com a mensagem genérica cloudpelizzon.zip was not downloaded, mesmo com o download concluído.
+
+As 11 capturas reais do CP-ALEXA foram convertidas para WebP sem perda de pixels. Todas as telas e explicações permanecem disponíveis; motor 0.5.3, automações, scripts, Trial e licenças não foram modificados. O pacote passa a respeitar o limite do Marketplace sem alterar ou desativar suas proteções.
+
+Atualize diretamente da 9.0.6 ou 9.0.7 para 9.0.8 pelo Marketplace. Não é necessário instalar a 9.0.7 primeiro, remover a integração ou apagar dados. Siga o pedido de reinício do próprio Home Assistant em uma janela adequada.
+
 # CloudPelizzon 9.0.7 — 08/12/2026
 
 Corrige a apresentação do CP-ALEXA em instalações limpas: o pacote público passa a incluir as 11 capturas reais usadas no carrossel e nos detalhes, com descrição e exemplo de uso de cada tela.
