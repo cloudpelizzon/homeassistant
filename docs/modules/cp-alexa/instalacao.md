@@ -1,7 +1,7 @@
 # Instalar ou atualizar o CP-ALEXA 0.5.3
 
 ## Entenda as duas versões
-**CloudPelizzon 9.0.6** é a versão da integração instalada no Home Assistant. **CP-ALEXA 0.5.3** é a versão do módulo Alexa. O HACS atualiza a integração; o botão de instalação do módulo baixa o pacote privado autorizado.
+**CloudPelizzon 9.0.7** é a versão da integração instalada no Home Assistant. **CP-ALEXA 0.5.3** é a versão do módulo Alexa. O HACS atualiza a integração; o botão de instalação do módulo baixa o pacote privado autorizado.
 
 ## Compatibilidade desta distribuição
 O pacote nativo publicado é para **x86_64, Python 3.14, Linux musl**, usado pelo contêiner compatível do Home Assistant. Outras arquiteturas, como ARM/Raspberry Pi, não estão incluídas neste pacote. A verificação de compatibilidade ocorre antes da solicitação de início do Trial. Não inicie um Trial por uma interface antiga para contornar essa verificação.
@@ -9,7 +9,7 @@ O pacote nativo publicado é para **x86_64, Python 3.14, Linux musl**, usado pel
 ## Atualizar a integração
 1. Faça um backup do Home Assistant pelo procedimento habitual da sua instalação.
 2. Abra HACS/Marketplace e localize **CloudPelizzon**. Se ainda não estiver cadastrado, adicione `https://github.com/cloudpelizzon/homeassistant` como repositório de integração.
-3. Selecione **9.0.6** e baixe a atualização. A atualização não inicia nem renova um Trial.
+3. Selecione **9.0.7** e baixe a atualização. A atualização não inicia nem renova um Trial.
 4. Reinicie o Home Assistant pelo menu do próprio HA. Durante esse reinício, as automações ficam temporariamente indisponíveis; seus arquivos não são alterados por este módulo.
 5. Abra CloudPelizzon e atualize a página do navegador. Localize **CP-ALEXA**.
 
@@ -34,3 +34,6 @@ Atualize o cliente pelo HACS e reinicie o HA. A versão do pacote esperado acomp
 - **Versão antiga na tela:** confirme a versão da integração no HA e atualize a página do navegador após o reinício.
 
 As automações e scripts da residência não são distribuídos, apagados ou reescritos pelo instalador. A biblioteca Amazon Music permanece pendente de aprovação. Assinaturas dos serviços musicais são independentes do Trial do CP-ALEXA.
+
+
+[Conheca as 11 telas e seus exemplos de uso](telas.md).

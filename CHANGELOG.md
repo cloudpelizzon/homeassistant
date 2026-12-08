@@ -1,3 +1,16 @@
+# CloudPelizzon 9.0.7 — 08/12/2026
+
+Corrige a apresentação do CP-ALEXA em instalações limpas: o pacote público passa a incluir as 11 capturas reais usadas no carrossel e nos detalhes, com descrição e exemplo de uso de cada tela.
+
+- Inclui Visão geral, Dispositivos, Music, Comunicação, Mesa de controle, Ações e rotinas, Jogos e skills, Entretenimento, Notícias, Histórico e Configuração.
+- Explica Music Assistant, seleção de destino, notificações configuráveis e o estado de aprovação da biblioteca Amazon Music.
+- Substitui descrições conceituais antigas por recursos da apresentação atual.
+- Atualiza manuais de cliente e técnico e o identificador de cache da interface.
+
+A versão da plataforma é 9.0.7; o motor CP-ALEXA permanece 0.5.3. Esta alteração não modifica automações, scripts, licenças, Trial ou os motores privados. As capturas são referências da versão 0.5.0; aparelhos e dados variam por instalação.
+
+Atualize CloudPelizzon pelo Marketplace do Home Assistant. Confira o backup habitual e siga as instruções de reinício do próprio HA em uma janela adequada. Não remova a integração nem restaure a instalação para atualizar a galeria.
+
 ## CloudPelizzon 9.0.6 - CP-ALEXA 0.5.3 (08/12/2026)
 
 Instalacao oficial com pacote compilado e assinado, Trial explicito de 7 dias e posterior contratacao. Fontes do motor permanecem privados. Pacote Alexa: x86_64 / Python 3.14 / Linux musl. Consulte o [guia de instalacao](docs/modules/cp-alexa/instalacao.md) e as [notas do modulo](docs/modules/cp-alexa/0.5.3.md).
