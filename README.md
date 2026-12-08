@@ -1,3 +1,7 @@
+## CloudPelizzon 8.0.6 - CP-ALEXA 0.5.3 (08/12/2026)
+
+Instalacao oficial com pacote compilado e assinado, Trial explicito de 7 dias e posterior contratacao. Fontes do motor permanecem privados. Pacote Alexa: x86_64 / Python 3.14 / Linux musl. Consulte o [guia de instalacao](docs/modules/cp-alexa/instalacao.md) e as [notas do modulo](docs/modules/cp-alexa/0.5.3.md).
+
 > **Atualização 7.0.22:** melhorias de Manutenção, Inventário, relatórios e impressão de mapas. Instale pelo HACS e reinicie o Home Assistant. Dados locais existentes são preservados. Motores comerciais e fontes proprietários continuam fora deste repositório.
 
 # CloudPelizzon para Home Assistant
