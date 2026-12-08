@@ -666,6 +666,9 @@
     "tests/public-client/test_xlsx_compat.cjs": "7a8dd0224f12f48b3bb1cb81f5fb00398e383c489e6a6b21a1b14f7d34a9d2b3",
     "tests/test-updater-docs501.js": "be2d22f641d5ffc048d73e7a4f91caa741000f16c995b4c6a67500421de4e848",
     "tools/build_public_release.py": "85e9d6f7757e22438c668c7c0275ce8afa440b279232d6054a7b7378074f5bc2",
-    "tools/verify_public_tree.py": "cdaf81760490282bcdda7249f137e72cd17bc2293812e8cab62630df042db739"
+    "tools/verify_public_tree.py": "cdaf81760490282bcdda7249f137e72cd17bc2293812e8cab62630df042db739",
+    "docs/modules/cp-alexa/0.5.3.md": "2b3df4fb65304dc8987ca07d91e2b2b1fb5ffb640a4e662e3bb0d147c07efd81",
+    "docs/modules/cp-alexa/README.md": "b4bc2916b3ed6498d43fe5bb0bb737584f7f8c7f4481e1c6e4ab23b3748d5e1a",
+    "docs/modules/cp-alexa/trial-e-contratacao.md": "7782ba8b915d163b86f0cb6cadf1ffed425d7416c414529d98992633368a300e"
   }
 }
