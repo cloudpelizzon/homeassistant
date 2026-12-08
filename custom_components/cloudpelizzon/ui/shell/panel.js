@@ -57357,3 +57357,5 @@ const protectedView=p.showProtectedView;p.showProtectedView=function(...args){cl
   }catch(_){this.show('core');const core=this.shadowRoot.querySelector('cloudpelizzon-core-panel');core?.toast?.('Não foi possível abrir o Backup. Verifique a instalação e tente novamente.','error');}
  };
 })();
+
+import('./alexa-loader53.js?v=8.0.6').catch(()=>{});

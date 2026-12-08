@@ -96,8 +96,13 @@ class Runtime:
             self.closers.append(register_profile229(self.hass,context))
             self.stage = 'trial_websocket'
             from .engine_hooks298 import prepare_trial as prepare_registered_trial, trial_activated as registered_trial_activated
-            async def prepare_trial(sku):await prepare_registered_trial(self.hass,context,sku)
-            async def trial_activated(sku):await registered_trial_activated(self.hass,context,sku)
+            async def prepare_trial(sku):
+                if sku=='CP-ALEXA':
+                    from .alexa_distribution53 import prepare_trial as prepare_alexa
+                    await prepare_alexa(self.hass)
+                else:await prepare_registered_trial(self.hass,context,sku)
+            async def trial_activated(sku):
+                if sku!='CP-ALEXA':await registered_trial_activated(self.hass,context,sku)
             self.closers.append(public_trials.register(self.hass, context['client'],prepare=prepare_trial,activated=trial_activated))
             self.stage = 'portal_fleet'
             handoff = await onboarding(self.hass, self.entry, context)
@@ -130,6 +135,8 @@ class Runtime:
                 await self.hass.config_entries.async_forward_entry_setups(self.entry, ['sensor'])
             from .compiled_bootstrap628 import register as register_private_installer
             self.closers.append(await register_private_installer(self.hass, self.entry, context))
+            from .alexa_distribution53 import register as register_alexa53
+            self.closers.append(await register_alexa53(self.hass,self.entry,context,self.bridge))
             from .backup_installer147 import register as register_backup_installer
             self.closers.append(register_backup_installer(self.hass, context))
             from .backup_recovery147 import register as register_recovery_onboarding

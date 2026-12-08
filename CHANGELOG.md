@@ -1,3 +1,7 @@
+## CloudPelizzon 8.0.6 - CP-ALEXA 0.5.3 (08/12/2026)
+
+Instalacao oficial com pacote compilado e assinado, Trial explicito de 7 dias e posterior contratacao. Fontes do motor permanecem privados. Pacote Alexa: x86_64 / Python 3.14 / Linux musl. Consulte o [guia de instalacao](docs/modules/cp-alexa/instalacao.md) e as [notas do modulo](docs/modules/cp-alexa/0.5.3.md).
+
 ## 8.0.3 - Manutenção local e Backup na plataforma
 
 - Liga o motor assinado da Manutenção ao banco original após provisionamento explícito. A autorização continua sendo conferida em cada operação.

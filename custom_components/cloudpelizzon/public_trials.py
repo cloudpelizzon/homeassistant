@@ -7,9 +7,9 @@ from homeassistant.components import websocket_api
 
 COMMAND='cloudpelizzon/core/trial/v2/start'
 KEY='cloudpelizzon_public_trial83'
-SKUS=frozenset(('CP-MAINTENANCE','CP-SOLAR','CP-SECURITY','CP-AUTOMATION','CP-LIGHTING'))
+SKUS=frozenset(('CP-MAINTENANCE','CP-SOLAR','CP-SECURITY','CP-AUTOMATION','CP-LIGHTING','CP-ALEXA'))
 # Match the deployed gateway's readiness gate; never consume time on partial modules.
-ACTIVATION_READY=frozenset(('CP-MAINTENANCE','CP-SOLAR','CP-AUTOMATION','CP-SECURITY','CP-LIGHTING'))
+ACTIVATION_READY=frozenset(('CP-MAINTENANCE','CP-SOLAR','CP-AUTOMATION','CP-SECURITY','CP-LIGHTING','CP-ALEXA'))
 
 
 async def dispatch(hass,connection,msg):
@@ -30,7 +30,7 @@ async def dispatch(hass,connection,msg):
             return
         # An RPC sent by the original UI's explicit confirmation is the only
         # entry point. Startup, status reads and pairing never call activate.
-        if msg['sku'] in ('CP-AUTOMATION','CP-SECURITY','CP-LIGHTING'):
+        if msg['sku'] in ('CP-AUTOMATION','CP-SECURITY','CP-LIGHTING','CP-ALEXA'):
             if state['prepare'] is None:raise PermissionError('native_connection_required')
             await state['prepare'](msg['sku'])
             if not await authorized():raise PermissionError('session_or_runtime_changed')
@@ -44,7 +44,10 @@ async def dispatch(hass,connection,msg):
             'sku':claim['sku'],'phase':claim['phase'],'blocks_at':claim['blocks_at'],
             'removal_due_at':claim['removal_due_at']})
     except asyncio.CancelledError:raise
-    except Exception:
+    except Exception as error:
+        if str(error)=='alexa_platform_not_supported':
+            connection.send_error(msg['id'],'alexa_platform_not_supported','CP-ALEXA 0.5.3 requer x86_64 com Python 3.14/Linux musl. O Trial não foi iniciado.')
+            return
         connection.send_error(msg['id'],'trial_activation_denied_or_unconfirmed',
             'Não foi possível confirmar a ativação. Atualize o status antes de tentar novamente.')
 

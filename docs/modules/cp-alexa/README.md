@@ -1,10 +1,12 @@
 # CP-ALEXA
 
-Documentação pública do módulo. Os códigos fontes e adaptadores de autorização são mantidos no repositório privado da plataforma.
+O módulo **0.5.3** é instalado pelo cliente oficial **CloudPelizzon 8.0.6**, disponível no HACS/Marketplace.
 
+- [Instalação e atualização](instalacao.md)
 - [Trial de 7 dias e contratação](trial-e-contratacao.md)
-- [Versões 0.5.1 a 0.5.3](0.5.3.md)
-- [Manual completo do cliente](https://documentacao.cloudpelizzon.com.br/modulos/alexa)
-- [Notificações e Alexa secundária](https://documentacao.cloudpelizzon.com.br/modulos/alexa/notificacoes)
+- [Notas de versão](0.5.3.md)
+- [Manual completo](https://documentacao.cloudpelizzon.com.br/modulos/alexa)
 
-A biblioteca do Amazon Music aguarda aprovação. Não há configuração do cliente que libere essa biblioteca antes da aprovação.
+O cliente público contém o transporte de instalação. O motor do CP-ALEXA é entregue como biblioteca compilada e assinada pelo serviço autenticado. Fontes, chaves privadas e configurações de clientes não fazem parte do pacote público.
+
+A biblioteca do Amazon Music continua aguardando aprovação.

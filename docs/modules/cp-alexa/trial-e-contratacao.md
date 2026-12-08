@@ -1,5 +1,7 @@
 # CP-ALEXA — Trial de 7 dias e contratação
 
+Antes de começar, atualize para CloudPelizzon **8.0.6** e confira a [compatibilidade e instalação](instalacao.md).
+
 ## Antes de começar
 O Trial libera o módulo CP-ALEXA por 7 dias corridos. Ele começa somente quando você confirma **Iniciar teste de 7 dias**. Abrir o painel, atualizar a página ou reiniciar o Home Assistant não inicia nem renova o prazo. Cada cliente pode usar o Trial deste módulo uma única vez; trocar a instalação não cria um novo período.
 
