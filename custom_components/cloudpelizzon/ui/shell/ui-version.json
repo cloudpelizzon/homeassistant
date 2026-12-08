@@ -1,1 +1,4 @@
-{"schema": "cloudpelizzon.ui-version.v1", "revision": "platform-9.0.6-alexa-0.5.3"}
+{
+  "schema": "cloudpelizzon.ui-version.v1",
+  "revision": "platform-9.0.7-alexa-showcase"
+}
