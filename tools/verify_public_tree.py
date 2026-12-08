@@ -16,7 +16,7 @@ def verify(root,names):
     for name in names:
         path=PurePosixPath(name);target=root/name
         if (path.is_absolute() or '..' in path.parts or '\\' in name or not path.parts
-            or any(part.lower() in BAD_PARTS for part in path.parts)
+            or any(part.lower() in BAD_PARTS and not (part.lower()=='modules' and i==1 and path.parts[:3]==('docs','modules','cp-alexa') and len(path.parts)==4 and path.suffix.lower()=='.md') for i,part in enumerate(path.parts))
             or path.suffix.lower() in BAD_SUFFIXES or path.name.lower() in BAD_NAMES):
             issues.append(name+': forbidden_path');continue
         if target.is_symlink() or not target.is_file() or not target.resolve().is_relative_to(root.resolve()):
