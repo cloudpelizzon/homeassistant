@@ -27,7 +27,25 @@ async def attach(hass, context):
         controllers=[state['remote_controller']] if 'remote_controller' in state else [v['remote_controller'] for v in state.values() if isinstance(v,dict) and 'remote_controller' in v]
         if len(controllers)!=1 or controllers[0].iid!=runtime.iid:
             raise PermissionError('matching_native_maintenance_controller_required')
-        client=controllers[0].client;original=client.execute
+        controller=controllers[0]
+        client=controller.client;original=client.execute
+        relay=getattr(getattr(controller,'notifications',None),'relay',None)
+        previous_confirmation=getattr(relay,'local_confirmation',None)
+        async def local_confirmation(iid,args,rid,result):
+            import hashlib
+            from .offline_authorization627 import canonical
+            if (runtime.closed or iid!=runtime.iid or args.get('stage')!='confirm'
+                    or args.get('receipt_version')!=1 or not isinstance(result,dict)
+                    or set(result)!={'confirmed','command'} or result.get('confirmed') is not True
+                    or canonical(result.get('command'))!=canonical(args.get('command'))):
+                raise PermissionError('maintenance_local_effect_binding')
+            operation='maintenance.notifications.dispatch'
+            claims=await hass.async_add_executor_job(runtime.gate.authorize,iid,operation,args,rid)
+            expected=hashlib.sha256(canonical({'args':args,'request_id':rid})).hexdigest()
+            if claims.get('args_sha256')!=expected:
+                raise PermissionError('maintenance_local_effect_digest')
+            return claims
+        if relay is not None:relay.local_confirmation=local_confirmation
         status=hass.data['cloudpelizzon']['core']['status_transport'];ready=status.local_ready
         def execute(requested,operation,args=None,request_id=None):
             if requested=='CP-MAINTENANCE':return runtime.execute(operation,args or {},request_id)
@@ -36,6 +54,7 @@ async def attach(hass, context):
         client.execute=execute;status.local_ready=local_ready
         hass.data['cloudpelizzon_maintenance_local803']=runtime
         def close():
+            if relay is not None and relay.local_confirmation is local_confirmation:relay.local_confirmation=previous_confirmation
             if client.execute is execute:client.execute=original
             if status.local_ready is local_ready:status.local_ready=ready
             runtime.close();hass.data.pop('cloudpelizzon_maintenance_local803',None)

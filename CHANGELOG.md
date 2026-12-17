@@ -1,3 +1,12 @@
+# Candidato 9.0.9 — ainda nao publicado
+
+- Iluminacao Mobile: tres visoes Grafite/Flux/Neo Soft, rolagem continua e filtros por comodo; DOM estavel e feedback somente na lampada acionada, com retorno das configuracoes. Areas e fotos existentes do HA na instalacao nova, sem substituir configuracao personalizada.
+- Manutencao: Economizado em centavos, selecao de multiplos destinos Alexa/iPhone autorizados, confirmacao local licenciada e preservacao de silencio/volume; grade por categoria e navegacao sem perda de formulario.
+- Backup: nomes de exibicao TrueNAS/Proxmox preservando IDs; OAuth Google somente leitura com entrada migrada; retomada limitada de quota e validacao por hashes reais contra leitura independente, com cancelamento dos hooks no unload.
+- Interface: confirmacao de carregamento pelo runtime ativo, cache limitado e navegacao estavel entre os modulos.
+
+Sem mudanca de retencao, automacoes, identidade ou licenca. NOC pessoal e documentacao sao entregas separadas e nao entram no ZIP da integracao.
+
 # CloudPelizzon 9.0.8 — 08/12/2026
 
 Corrige a atualização pelo Marketplace: a 9.0.7 tinha 106.035.418 bytes descompactados, acima do limite de 104.857.600 bytes (100 MiB). O Marketplace rejeitava a extração com a mensagem genérica cloudpelizzon.zip was not downloaded, mesmo com o download concluído.

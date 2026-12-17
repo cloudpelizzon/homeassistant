@@ -6,14 +6,22 @@ export function destinationKind(d){
  if(d.device_kind==='cloud'||['google_drive','cloud'].includes(d.source_field))return 'cloud';
  return 'nas';
 }
+// Legacy provider names become readable labels only; native IDs/paths stay intact.
+export function destinationPresentation(d){
+ const label=d.display_name||(d.source_field==='local'?'HA local':d.name==='cloud'?'Home Assistant Cloud':d.name);
+ const name=String(label||'').trim().toLowerCase();
+ if(name==='backuphomeassistant')return {label:'TrueNAS',color:'#a48bf3'};
+ if(name==='bkphomeassistant')return {label:'Proxmox',color:'#f28c45'};
+ return {label};
+}
 export const COLORS={local:'#36c5ae',pbs:'#56a5f5',nas:'#a48bf3',cloud:'#efb94f'};
 export function consoleModel(input){
  const c=orderBackupCatalog(input);const pointById=new Map(c.points.map(p=>[p.id,p]));
  const destinations=c.destinations.map(d=>{
-  const copies=c.copies.filter(x=>x.destination_id===d.id);const kind=destinationKind(d);
+  const copies=c.copies.filter(x=>x.destination_id===d.id);const kind=destinationKind(d),presentation=destinationPresentation(d);
   const measured=copies.filter(x=>Number.isFinite(x.stored_bytes)&&x.stored_bytes>=0);
   const unavailable=Boolean(d.native_error);
-  return {...d,label:d.display_name||(d.source_field==='local'?'HA local':d.name==='cloud'?'Home Assistant Cloud':d.name),kind,color:COLORS[kind],copies,
+  return {...d,label:presentation.label,kind,color:presentation.color||COLORS[kind],copies,
    count:unavailable?null:copies.length,bytes:unavailable?null:copies.length&&!measured.length?null:measured.reduce((s,x)=>s+x.stored_bytes,0),
    lastKnownCount:copies.length,lastKnownBytes:copies.length&&!measured.length?null:measured.reduce((s,x)=>s+x.stored_bytes,0),
    unknownSizes:copies.length-measured.length,verified:copies.filter(x=>x.integrity==='passed').length,

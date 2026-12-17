@@ -14,6 +14,14 @@ class BackupFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler,domain=DOMAI
     @property
     def extra_authorize_data(self):
         return {'scope':'https://www.googleapis.com/auth/drive.readonly','access_type':'offline','prompt':'consent'}
+    def _parent(self):
+        runtime=self.hass.data.get(DOMAIN,{})
+        parent=runtime.get('entry')
+        if parent is None or parent.data.get('kind')==GOOGLE_KIND:
+            return None
+        if parent.domain==DOMAIN or (parent.domain=='cloudpelizzon' and parent.data.get('_cloudpelizzon_module804')=='backup'):
+            return parent
+        return None
     async def async_step_import(self,user_input):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
@@ -27,10 +35,14 @@ class BackupFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler,domain=DOMAI
             namespace=await self.hass.async_add_executor_job(load_module,self.hass);namespace.close()
         return self.async_create_entry(title='Inteligência de Backups',data={'receiver_only':True} if receiver else {})
     async def async_step_user(self,user_input=None):
-        parents=[entry for entry in self._async_current_entries() if entry.data.get('kind')!=GOOGLE_KIND]
-        if len(parents)!=1:return self.async_abort(reason='install_from_platform')
-        namespace=await self.hass.async_add_executor_job(load_module,self.hass);namespace.close()
-        self.parent_entry_id=parents[0].entry_id
+        parent=self._parent()
+        if parent is None:return self.async_abort(reason='install_from_platform')
+        def check():
+            namespace=load_module(self.hass)
+            try:namespace.guard.verify('CP-BACKUP')
+            finally:namespace.close()
+        await self.hass.async_add_executor_job(check)
+        self.parent_entry_id=parent.entry_id
         return await self.async_step_pick_implementation(user_input)
     async def async_step_reauth(self,entry_data):
         self.parent_entry_id=entry_data.get('parent_entry_id')
@@ -40,7 +52,7 @@ class BackupFlow(config_entry_oauth2_flow.AbstractOAuth2FlowHandler,domain=DOMAI
         return await self.async_step_pick_implementation()
     async def async_oauth_create_entry(self,data):
         parent=self.hass.config_entries.async_get_entry(self.parent_entry_id)
-        if parent is None or parent.domain!=DOMAIN or parent.data.get('kind')==GOOGLE_KIND:
+        if parent is None or self._parent() is None or parent.entry_id!=self._parent().entry_id:
             return self.async_abort(reason='backup_environment_unavailable')
         try:
             async with async_get_clientsession(self.hass).get('https://www.googleapis.com/drive/v3/about',params={'fields':'user(permissionId,emailAddress)'},headers={'Authorization':'Bearer '+data['token']['access_token']},allow_redirects=False) as response:

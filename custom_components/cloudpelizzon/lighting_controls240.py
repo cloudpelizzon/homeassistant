@@ -358,7 +358,7 @@ class Rooms333:
   if self.closed or connection.user is not user or current is None or not current.is_active or getattr(current,'system_generated',False) or (admin and not current.is_admin) or getattr(connection,'closed',False) or transport.closed or transport.port.installation_id()!=iid:raise PermissionError('room_session_changed')
   return user,transport,iid,snap
  async def record(self,iid):
-  value=await self.store.async_load() or {'installation_id':iid,'revision':0,'mode':'custom','images':{},'requests':{},'pending':None}
+  value=await self.store.async_load() or {'installation_id':iid,'revision':0,'mode':'ha','images':{},'requests':{},'pending':None}
   if value.get('installation_id')!=iid:raise PermissionError('room_installation_changed')
   return json.loads(json.dumps(value))
  def mirror(self):
@@ -397,19 +397,19 @@ class Rooms333:
   else:
    permitted={x['room_id'] for x in snap['configuration']['items'] if x.get('visible') is True}
    rooms=[{**r,'picture':None} for r in snap['configuration']['rooms'] if user.is_admin or r['id'] in permitted];assignments={}
-   if rooms and self.hass.data.get('cloudpelizzon_homolog_mirror'):
+   if rooms:
     try:
-     if self.mirror() is not None:
-      areas,entities,devices=await self.registries(refresh)
-      source_rooms,_=ha_projection333(areas,entities,devices,set(snap.get('states',{})),user.is_admin)
-      def name_key(name):
-       return ' '.join(unicodedata.normalize('NFKC',name).casefold().split())
-      pictures={}
-      for area in source_rooms:
-       key=name_key(area['name'])
-       pictures[key]=None if key in pictures else area.get('picture')
-      for room in rooms:
-       room['picture']=pictures.get(name_key(room['name']))
+     areas,entities,devices=await self.registries(refresh)
+     source_rooms,_=ha_projection333(areas,entities,devices,set(snap.get('states',{})),user.is_admin)
+     def name_key(name):
+      return ' '.join(unicodedata.normalize('NFKC',name).casefold().split())
+     by_id={area['id']:area.get('picture') for area in source_rooms}
+     pictures={}
+     for area in source_rooms:
+      key=name_key(area['name'])
+      pictures[key]=None if key in pictures else area.get('picture')
+     for room in rooms:
+      room['picture']=by_id.get(room['id']) if room['id'] in by_id else pictures.get(name_key(room['name']))
     except (PermissionError,TimeoutError,OSError,ValueError):
      pass
   permitted=set(snap.get('states',{})) if not user.is_admin else {x['entity_id'] for x in snap['configuration']['items']}
