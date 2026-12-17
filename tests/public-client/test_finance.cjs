@@ -16,7 +16,7 @@ nodes.get('#f-saving').value='80';nodes.get('#f-saving').oninput();assert.equal(
 nodes.get('#f-products-cost').value='20';nodes.get('#f-products-cost').oninput();assert.equal(nodes.get('#f-saving').value,'80');
 nodes.get('#f-market-labor').value='120';nodes.get('#f-market-labor').oninput();assert.equal(nodes.get('#f-saving').value,'120.00');
 node('#f-date','2026-10-18');for(const s of ['#f-provider','#f-products','#f-notes'])node(s,'');
-let calls=[];Object.assign(card,{financeEstimates:{},financeRecords:[],recommendationCache:new Map(),saveFinanceEstimates(){},__cpSaveSnapshot:async()=>calls.push('save'),_setMaintenanceExecutionDate:async(i,d,r)=>{calls.push('complete');assert.equal(r.saving,120);assert.equal(r.productsCost,20)},h:{callService:async()=>{}},update(){}});
+let calls=[];Object.assign(card,{financeEstimates:{},financeRecords:[],recommendationCache:new Map(),saveFinanceEstimates(){},__cpSaveSnapshot:async()=>calls.push('save'),_setMaintenanceExecutionDate:async(i,d,r)=>{calls.push('complete');assert.equal(r.saving,80);assert.equal(r.laborSaving,120);assert.equal(r.savingBasis,"provision");assert.equal(r.productsCost,20)},h:{callService:async()=>{}},update(){}});
 (async()=>{await nodes.get('[data-save]').onclick();assert.deepEqual(calls,['complete','save']);assert.equal(card.financeRecords.length,1);
  let failed=true,completions=0;
  card.__cpSaveSnapshot=async()=>{if(failed){failed=false;throw Error('synthetic offline')}};

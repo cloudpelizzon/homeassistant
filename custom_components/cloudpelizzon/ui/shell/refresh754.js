@@ -1,10 +1,11 @@
 /* CP_UI_REFRESH_20261122: safe, same-origin version updates for open tabs. */
 (()=>{
- const version="registration-5a2df8336b6a";
+ const version="lighting344-2027bd1aaacc67cc";
  const endpoint='/cloudpelizzon/frontend/ui-version.json';
- const expectedAssets={"/cloudpelizzon/frontend/optional-modules.js": "24584c833f30cf354b7cd43866e4ad14ba1d2e390ce3e71ea19d586f1b6550b4", "/cloudpelizzon-maintenance/frontend/panel.js": "1663a3b82d16e9ba2999fba9d50e2f5e0c1e3950a935a058356c15f486120787", "/cloudpelizzon-maintenance/frontend/legacy-v311-core.js": "839214d0df5f818a768373aeb7e31c3a6e06711d685c1a57b5289baff8c83ff2", "/cloudpelizzon-maintenance/frontend/maintenance-v311.css": "99e071b3dfc1659a7e842ecedf7830c5e319426b7c880ce60fef8e75533d1f4a", "/cloudpelizzon-inventory/frontend/panel.js": "cf0f756d1d6debaadb93ede1b854b923a5fded5aa7d71043fc0189661e6da774"};
+ const expectedAssets={"/cloudpelizzon/frontend/optional-modules.js":"2027bd1aaacc67cc9d8a20bc69210cfa684e4f3e617ba65fb929acebae2953e7","/cloudpelizzon-maintenance/frontend/panel.js":"a5184d8bf8493605a7aecf46de6ccf9f5291586a6fdf9a49ba1576a8298bae55","/cloudpelizzon-maintenance/frontend/legacy-v311-core.js":"7972ace6c079721bc638eae2133d2bccc3127f56f5df8574ef606958b21906a0","/cloudpelizzon-maintenance/frontend/maintenance-v311.css":"be761b2a5068ec0f73bf2d71b7517b1f22bda4882ce6c30728d116ca0b9ea261","/cloudpelizzon-inventory/frontend/panel.js":"cf0f756d1d6debaadb93ede1b854b923a5fded5aa7d71043fc0189661e6da774"};
  document.documentElement.dataset.cpUiVersion=version;
  const key='cp-ui-refreshed-version';
+ const attemptKey='cp-ui-refresh-attempt';
  let checking=false,lastInteraction=Date.now(),pendingVersion=null;
  const edited=new Set();
  const roots=new WeakSet();
@@ -25,6 +26,7 @@
   const active=root.activeElement;
   if(active?.matches?.('input,textarea,select'))return true;
   for(const el of root.querySelectorAll('*')){
+   if(el.matches('.view.active')&&el.id.startsWith('view-')&&el.id!=='view-core')return true; // Any active module is work; defer reloads until explicit exit.
    if(el.matches('.overlay,.modal.show,dialog[open],[role="dialog"]')&&el.getBoundingClientRect().width>0&&getComputedStyle(el).visibility!=='hidden')return true;
    if(el.shadowRoot&&busy(el.shadowRoot))return true;
   }
@@ -37,7 +39,8 @@
    const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin',headers:{'Cache-Control':'no-cache'}});
    if(!response.ok)return;
    const manifest=await response.json();
-   if(manifest.schema!=='cloudpelizzon.ui-version.v1'||!/^registration-[a-f0-9]{12}$/.test(manifest.revision))return;
+   if(manifest.schema!=='cloudpelizzon.ui-version.v1'||typeof manifest.revision!=='string'||!/^[-a-zA-Z0-9_.:]{1,128}$/.test(manifest.revision))return;
+   if(busy()){document.documentElement.dataset.cpUiRefresh='deferred-active-view';return;}
    const changed=await Promise.all(Object.entries(expectedAssets).map(async([path,expectedHash])=>{
     const result=await fetch(path,{cache:'no-store',credentials:'same-origin'});
     if(!result.ok)throw Error('version_unavailable');
@@ -47,21 +50,47 @@
    }));
    const signature=changed.filter(Boolean).join('|');
    const assetVersion=signature?'assets-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature)))).map(n=>n.toString(16).padStart(2,'0')).join('').slice(0,16):null;
-   pendingVersion=assetVersion||(manifest.revision===version?null:manifest.revision);
-   if(!pendingVersion||sessionStorage.getItem(key)===pendingVersion)return;
+   const core=customElements.get('cloudpelizzon-maintenance-v311-core');
+   const runtimeOld=Boolean(core&&!String(core.prototype.openFinanceEntry).includes('entrySavings'));
+   let attempt=null;try{attempt=JSON.parse(sessionStorage.getItem(attemptKey)||'null')}catch(_){}
+   // A downloaded response is not proof that the running module was replaced.
+   if(attempt&&core&&!runtimeOld){
+    sessionStorage.setItem(key,attempt.version);sessionStorage.removeItem(attemptKey);
+    document.documentElement.dataset.cpUiRefresh='confirmed';attempt=null;
+   }
+   pendingVersion=assetVersion?(manifest.revision+':'+assetVersion):((manifest.revision===version?null:manifest.revision)||(runtimeOld?'runtime-'+manifest.revision:null));
+   if(!pendingVersion)return;
+   if(sessionStorage.getItem(key)===pendingVersion&&!runtimeOld)return;
+   if(attempt?.version===pendingVersion){
+    if(!core)return; // lazy module: wait for an observable runtime before retrying
+    if(attempt.count>=2){document.documentElement.dataset.cpUiRefresh='retry-limit';return;}
+    if(Date.now()-attempt.at<60000)return;
+   }
+
    for(const el of edited)if(!el.isConnected||value(el)===initial(el))edited.delete(el);
    if(edited.size||Date.now()-lastInteraction<30000||busy())return;
    // Refresh the HTTP cache for HA's registered module URL before reopening it.
-   const watched=new Set([...Object.keys(expectedAssets),'/cloudpelizzon/frontend/panel.js']);
+   const watched=new Set([...Object.keys(expectedAssets),'/cloudpelizzon/frontend/panel.js','/cloudpelizzon/frontend/refresh754.js']);
    const urls=new Set([import.meta.url,...performance.getEntriesByType('resource').map(entry=>entry.name).filter(name=>{
     const url=new URL(name,location.href);return url.origin===location.origin&&watched.has(url.pathname);
    })]);
+   for(const script of document.querySelectorAll('script[src]')){
+    const url=new URL(script.src,location.href);if(url.origin===location.origin&&watched.has(url.pathname))urls.add(url.href);
+   }
+   // Evict only script responses belonging to these modules, preserving all site data.
+   if('caches' in window){for(const name of await caches.keys()){
+    const cache=await caches.open(name);for(const request of await cache.keys()){
+     const url=new URL(request.url);if(url.origin===location.origin&&watched.has(url.pathname))await cache.delete(request);
+    }
+   }}
    await Promise.all([...urls].map(async url=>{
     const resource=await fetch(url,{cache:'reload',credentials:'same-origin'});
     if(!resource.ok)throw Error('refresh_unavailable');
     await resource.arrayBuffer();
    }));
-   sessionStorage.setItem(key,pendingVersion);
+   sessionStorage.removeItem(key);
+   sessionStorage.setItem(attemptKey,JSON.stringify({version:pendingVersion,count:attempt?.version===pendingVersion?(attempt.count||0)+1:1,at:Date.now()}));
+   document.documentElement.dataset.cpUiRefresh='pending-confirmation';
    location.reload();
   }catch(_){/* Unavailable version service must never interrupt the panel. */}
   finally{checking=false}

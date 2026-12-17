@@ -1,5 +1,5 @@
 const CP_BASE = "/cloudpelizzon-maintenance/frontend";
-const CP_CORE_URL = `${CP_BASE}/legacy-v311-core.js?v=0ccb2ccbc8ca`;
+const CP_CORE_URL = `${CP_BASE}/legacy-v311-core.js?v=019b0681b2c6`;
 const CP_CORE_TAG = "cloudpelizzon-maintenance-v311-core";
 const CP_API_SNAPSHOT = "cloudpelizzon/maintenance/compat/get_snapshot";
 const CP_API_SAVE = "cloudpelizzon/maintenance/compat/save_snapshot";
@@ -552,8 +552,15 @@ class CloudPelizzonMaintenancePanel extends HTMLElement {
       const defaults = {enabled:false,prefer_existing_dispatcher:true,existing_dispatcher:"script.notificar_alexa_ou_celular",mobile_services:[],alexa_enabled:true,alexa_notify_service:"alexa_media",alexa_targets:[],quiet_start:"23:05",quiet_end:"06:00",alexa_volume:0.70,restore_volume:true,priority_policies:policyDefaults};
       const cfg = {...defaults,...(status?.settings||{})};
       cfg.priority_policies = Object.fromEntries(Object.entries(policyDefaults).map(([priority,base])=>[priority,{...base,...(cfg.priority_policies?.[priority]||{})}]));
-      const services = Array.isArray(status?.notify_services)?status.notify_services:[];
-      const candidates = Array.isArray(status?.alexa_candidates)?status.alexa_candidates:[];
+      const localNotify=this._hass?.services?.notify||{};
+      const services = Array.isArray(status?.notify_services)?status.notify_services:Object.keys(localNotify);
+      // Discovery offers choices; it never approves delivery permissions.
+      const localCandidates=Object.values(this._hass?.states||{}).filter(x=>{
+        const id=String(x.entity_id||'');
+        return id.startsWith('media_player.')&&!id.startsWith('media_player.cp_alexa_')&&(
+          Object.hasOwn(localNotify,'alexa_media_'+id.slice(13))||id.startsWith('media_player.echo_'));
+      }).map(x=>({entity_id:x.entity_id,name:x.attributes?.friendly_name||x.entity_id}));
+      const candidates = Array.isArray(status?.alexa_candidates)&&status.alexa_candidates.length?status.alexa_candidates:localCandidates;
       const targetSet = new Set(cfg.alexa_targets||[]);
       const policyCard=(priority,key,icon,caption)=>{
         const p=cfg.priority_policies[priority]||policyDefaults[priority];
@@ -603,7 +610,7 @@ class CloudPelizzonMaintenancePanel extends HTMLElement {
             <label class="cp-check"><input id="cp-restore-volume" type="checkbox" ${cfg.restore_volume?'checked':''}> Restaurar volume após o anúncio</label>
           </div>
         </section>
-        <section class="cp-alexa-targets"><h3>Dispositivos Alexa</h3>${candidates.length?candidates.map(x=>`<label><input type="checkbox" data-cp-alexa-target="${this.escapeHtml(x.entity_id)}" ${targetSet.has(x.entity_id)?'checked':''}><span><b>${this.escapeHtml(x.name)}</b><small>${this.escapeHtml(x.entity_id)}</small></span></label>`).join(''):'<p>Nenhum Echo/Alexa foi identificado automaticamente. Você ainda pode usar o dispatcher existente.</p>'}</section>
+        ${status?.delivery_enabled===false?'<section class="cp-alexa-targets"><h3>Entrega local desabilitada</h3><p>As preferências estão salvas. A entrega precisa de aprovação explícita dos destinos neste Home Assistant.</p></section>':''}<section class="cp-alexa-targets"><h3>Dispositivos Alexa</h3><p id="cp-delivery-route-note"></p>${candidates.length?candidates.map(x=>`<label><input type="checkbox" data-cp-alexa-target="${this.escapeHtml(x.entity_id)}" ${targetSet.has(x.entity_id)?'checked':''}><span><b>${this.escapeHtml(x.name)}</b><small>${this.escapeHtml(x.entity_id)}</small></span></label>`).join(''):'<p>Nenhum Echo/Alexa foi identificado automaticamente. Você ainda pode usar o dispatcher existente.</p>'}</section>
         <div class="finance-entry-actions"><button data-back>Voltar</button><button data-check>Verificar agora</button><button data-test>Testar aviso</button><button class="primary" data-save>Salvar</button></div>
         <div class="cp-test-feedback" data-test-feedback aria-live="polite"></div>
       </div></div>`;
@@ -644,7 +651,7 @@ class CloudPelizzonMaintenancePanel extends HTMLElement {
         restore_volume:modal.querySelector('#cp-restore-volume').checked,
         priority_policies:readPolicies()
       });
-      const save=async()=>{const result=await this._hass.callWS({type:CP_API_SETTINGS_UPDATE,notifications:read()}); const snap=await this.getSnapshot(); this._snapshot=snap; card.__cpSettings=snap.settings||{};return result;};
+      const save=async(config=read())=>{const result=await this._hass.callWS({type:CP_API_SETTINGS_UPDATE,notifications:config}); const snap=await this.getSnapshot(); this._snapshot=snap; card.__cpSettings=snap.settings||{};return result;};
       modal.querySelectorAll('[data-policy-attention],[data-policy-days],[data-policy-count],[data-policy-due],[data-policy-mobile],[data-policy-alexa]').forEach(el=>{el.addEventListener('input',updatePolicySummaries);el.addEventListener('change',updatePolicySummaries);});
       modal.querySelector('[data-policy-reset]').onclick=()=>{
         Object.entries(policyKeys).forEach(([key,priority])=>{
@@ -659,6 +666,17 @@ class CloudPelizzonMaintenancePanel extends HTMLElement {
         updatePolicySummaries();
       };
       updatePolicySummaries();
+      const updateDeliveryRoute=()=>{
+        const dispatcher=modal.querySelector('#cp-prefer-dispatcher').checked;
+        const targets=[...modal.querySelectorAll('[data-cp-alexa-target]')];
+        targets.forEach(el=>{el.disabled=dispatcher});
+        const selected=targets.filter(el=>el.checked).length;
+        const note=modal.querySelector('#cp-delivery-route-note');
+        if(note)note.textContent=dispatcher?'Dispatcher ativo: os destinos são definidos no script. A lista abaixo não é usada neste modo.':`Envio direto: ${selected} Alexa(s) selecionada(s). ${status?.local_silence_guard?'Silêncio, Dormindo, Visita e feriados são respeitados.':'Respeita o silêncio configurado neste módulo.'}`;
+      };
+      modal.querySelector('#cp-prefer-dispatcher').addEventListener('change',updateDeliveryRoute);
+      modal.querySelectorAll('[data-cp-alexa-target]').forEach(el=>el.addEventListener('change',updateDeliveryRoute));
+      updateDeliveryRoute();
       modal.querySelector('#close').onclick=close; modal.querySelector('[data-back]').onclick=()=>this.openSettings();
       modal.querySelector('[data-save]').onclick=async()=>{try{const r=await save();alert(r?.primed>0?`Configuração salva. ${r.primed} estado(s) atual(is) foram usados como baseline, sem alertas retroativos.`:'Configuração de avisos e políticas por criticidade salva.');this.openNotificationSettings();}catch(e){alert(`Falha ao salvar: ${e?.message||e}`);}};
       modal.querySelector('[data-test]').onclick=async()=>{
@@ -669,15 +687,23 @@ class CloudPelizzonMaintenancePanel extends HTMLElement {
         if(btn){btn.disabled=true;btn.dataset.originalText=btn.dataset.originalText||btn.textContent;btn.textContent='Enviando teste...';}
         if(feedback){feedback.textContent='Enviando um único teste. Aguarde a confirmação antes de clicar novamente.';feedback.className='cp-test-feedback busy';}
         try{
-          await save();
+          const testSettings=read();
+          const testNames=[...modal.querySelectorAll('[data-cp-alexa-target]:checked')].map(x=>x.closest('label')?.querySelector('b')?.textContent||x.dataset.cpAlexaTarget);
+          await save(testSettings);
           const r=await this._hass.callWS({type:CP_API_NOTIFY_TEST,criticality:'Importante'});
           if(r?.throttled){
             const wait=Math.max(1,Number(r.retry_after||10));
             if(feedback){feedback.textContent=`Teste ignorado para evitar duplicidade. Aguarde ${wait}s e tente novamente.`;feedback.className='cp-test-feedback warn';}
           }else if(r?.delivered){
-            if(feedback){feedback.textContent=`✓ Teste ${r.criticality||'Importante'} aceito por: ${(r.channels||[]).join(', ')}.`;feedback.className='cp-test-feedback ok';}
+            const channels=r.channels||[];const accepted=[];
+            if(channels.some(x=>x.startsWith('script.')))accepted.push('dispatcher configurado (destinos definidos no script)');
+            else{
+              if(testSettings.mobile_services.some(x=>channels.includes('notify.'+x.replace(/^notify\./,''))))accepted.push('celular configurado');
+              if(channels.includes('notify.'+testSettings.alexa_notify_service.replace(/^notify\./,'')))accepted.push(...testNames);
+            }
+            if(feedback){feedback.textContent=`✓ Teste aceito: ${accepted.join(' + ')||'canais confirmados'}.`;feedback.className='cp-test-feedback ok';}
           }else{
-            if(feedback){feedback.textContent=`Nenhum canal entregou o teste. ${r?.result||''}`;feedback.className='cp-test-feedback warn';}
+            if(feedback){feedback.textContent=r?.queued?`Teste enfileirado. ${r?.result||'Aguardando confirmação de entrega.'}`:`Nenhum canal entregou o teste. ${r?.result||''}`;feedback.className='cp-test-feedback warn';}
           }
         }catch(e){
           if(feedback){feedback.textContent=`Falha no teste: ${e?.message||e}`;feedback.className='cp-test-feedback error';}

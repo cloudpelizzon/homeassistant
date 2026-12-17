@@ -82,6 +82,8 @@ async def setup(hass, entry):
     if len(roots) != 1 or roots[0].state.value != 'loaded':
         raise ConfigEntryNotReady('Waiting for CloudPelizzon Core')
     if kind == 'backup':
+        from .backup_installer147 import prepare_component
+        await hass.async_add_executor_job(prepare_component, hass.config.config_dir)
         from .public_backup147.component import async_setup_entry
         ok = await async_setup_entry(hass, entry)
         module = None

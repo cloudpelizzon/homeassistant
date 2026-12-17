@@ -29,6 +29,12 @@ jobs:
         run: |
           python3 tests/inventory-improvements/run_checks.py
           node tests/public-client/test_ui_refresh754.cjs
+      - name: Composed Backup OAuth and read-only Drive evidence
+        run: |
+          python3 tests/public-client/test_release909.py
+          python3 tests/public-client/test_drive_evidence859.py
+          python3 tests/public-client/test_lighting340.py
+          python3 tests/public-client/test_maintenance_delivery.py
       - name: Build exact HACS archive below Marketplace size budget
         run: python3 tools/build_public_release.py --output /tmp/cloudpelizzon.zip
       - name: Verify document SHA-256 with HTTP fallback and 10 MB files

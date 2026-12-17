@@ -929,7 +929,7 @@ class ManutencaoResidencialCardV200 extends HTMLElement {
 
   render() {
     this.shadowRoot.innerHTML = `
-      <link rel="stylesheet" href="/cloudpelizzon-maintenance/frontend/maintenance-v311.css?v=99e071b3dfc1" data-maintenance-style="v285">
+      <link rel="stylesheet" href="/cloudpelizzon-maintenance/frontend/maintenance-v311.css?v=89a0e9f5cf21" data-maintenance-style="v285">
       <ha-card>
         <div class="shell">
           <aside class="sidebar">
@@ -1878,8 +1878,8 @@ class ManutencaoResidencialCardV200 extends HTMLElement {
 
       <section class="general-categories-panel-v311">
         <div class="categories-v285">
-          <div class="title-v285"><span>SAÚDE POR CATEGORIA</span><small>Clique para filtrar</small></div>
-          <div class="category-grid-v285">
+          <div class="title-v285"><span>SAÚDE POR CATEGORIA</span><small>${categories.length} categorias · Filtrar</small></div>
+          <div class="category-grid-v285" role="region" aria-label="Saúde por categoria: ${categories.length} categorias. Role para ver todas." tabindex="0">
             ${categories.map(c=>`<button data-smart-cat="${c.name}" style="--cat:${c.color}"><span>${c.icon}</span><small>${c.name}</small><b>${c.score}%</b><em>${c.total} item(ns)</em></button>`).join("")}
           </div>
         </div>
@@ -2679,7 +2679,7 @@ class ManutencaoResidencialCardV200 extends HTMLElement {
         <label>Valor pago em mão de obra (R$)<input id="f-labor-cost" type="number" min="0" step="0.01" value="0"></label>
         <label>Preço de mercado da mão de obra (R$)<input id="f-market-labor" type="number" min="0" step="0.01" value="${estimate.labor.toFixed(2)}"></label>
         <label>Economia em mão de obra (R$)<input id="f-saving" type="number" min="0" step="0.01" value="0"></label>
-        <label class="finance-calculation-note"><span>Como é calculado</span><small>Quando o responsável / morador executa: preço de mercado da mão de obra menos o valor pago em mão de obra. Produtos e peças entram no gasto, mas não reduzem a economia do trabalho realizado.</small></label>
+        <label class="finance-calculation-note"><span>Como é calculado</span><small>Quando o responsável / morador executa: preço de mercado da mão de obra menos o valor pago em mão de obra. A economia de mão de obra é separada. O total Economizado compara a provisão com produtos + mão de obra, sem ficar negativo nem somar a mesma economia duas vezes. Sem provisão, usa a economia de mão de obra.</small></label>
         <label class="finance-full">Observações<textarea id="f-notes" rows="3" placeholder="Garantia, loja, marca, quilometragem, detalhes da execução..."></textarea></label>
       </div>
       <div class="finance-live-result finance-live-result-v231"><div><span>Produtos/peças</span><b id="f-products-preview">${this.money(0)}</b></div><div><span>Mão de obra</span><b id="f-labor-preview">${this.money(0)}</b></div><div><span>Total pago</span><b id="f-paid-preview">${this.money(0)}</b></div><div><span>Economizado</span><b id="f-saving-preview">${this.money(0)}</b></div></div>
@@ -2687,13 +2687,22 @@ class ManutencaoResidencialCardV200 extends HTMLElement {
     </div></div>`;
     const productsCost=modal.querySelector("#f-products-cost"), laborCost=modal.querySelector("#f-labor-cost"), marketLabor=modal.querySelector("#f-market-labor"), saving=modal.querySelector("#f-saving"), executor=modal.querySelector("#f-executor"), estMaterial=modal.querySelector("#f-est-material"), estLabor=modal.querySelector("#f-est-labor");
     let manualSaving=false;
+    // Keep labor savings distinct from the actual saving against this execution's budget.
+    const entrySavings=()=>{
+      const cents=input=>Math.max(0,Math.round((Number(input.value||0)||0)*100));
+      const provision=cents(estMaterial)+cents(estLabor);
+      const paid=cents(productsCost)+cents(laborCost);
+      const laborSaving=cents(saving);
+      const budgetSaving=Math.max(0,provision-paid);
+      return {saving:(provision>0?budgetSaving:laborSaving)/100,laborSaving:laborSaving/100,budgetSaving:budgetSaving/100,savingBasis:provision>0?"provision":"labor"};
+    };
     const refresh=()=>{
-      if(!manualSaving && executor.value==="Responsável / morador") saving.value=Math.max(0,Number(marketLabor.value||0)-Number(laborCost.value||0)).toFixed(2);
+      if(!manualSaving) saving.value=(executor.value==="Responsável / morador"?Math.max(0,Number(marketLabor.value||0)-Number(laborCost.value||0)):0).toFixed(2);
       const totalPaid=Number(productsCost.value||0)+Number(laborCost.value||0);
       modal.querySelector("#f-products-preview").textContent=this.money(productsCost.value);
       modal.querySelector("#f-labor-preview").textContent=this.money(laborCost.value);
       modal.querySelector("#f-paid-preview").textContent=this.money(totalPaid);
-      modal.querySelector("#f-saving-preview").textContent=this.money(saving.value);
+      modal.querySelector("#f-saving-preview").textContent=this.money(entrySavings().saving);
       const estimatedTotal=Number(estMaterial.value||0)+Number(estLabor.value||0);
       modal.querySelector("#f-est-total").textContent=this.money(estimatedTotal);
     };
@@ -2727,7 +2736,7 @@ class ManutencaoResidencialCardV200 extends HTMLElement {
       const estimatedLabor=(enteredEstimatedMaterial>0 || enteredEstimatedLabor>0) ? enteredEstimatedLabor : laborValue;
       const estimateKey=item.entity || item.date_entity;
       if (estimateKey) this.financeEstimates[estimateKey]={material:estimatedMaterial,labor:estimatedLabor,updatedAt:new Date().toISOString()};
-      const record={id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,itemEntity:item.entity,dateEntity:item.date_entity,name:item.name,category:item.category,date,executor:executor.value,provider:modal.querySelector("#f-provider").value.trim(),products:modal.querySelector("#f-products").value.trim(),productsCost:productValue,laborCost:laborValue,paid:totalPaid,marketLabor:Number(marketLabor.value||0),market:Number(marketLabor.value||0)+productValue,saving:Number(saving.value||0),notes:modal.querySelector("#f-notes").value.trim(),estimatedMaterial,estimatedLabor,estimatedTotal:estimatedMaterial+estimatedLabor,createdAt:new Date().toISOString(),schemaVersion:262};
+      const record={id:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,itemEntity:item.entity,dateEntity:item.date_entity,name:item.name,category:item.category,date,executor:executor.value,provider:modal.querySelector("#f-provider").value.trim(),products:modal.querySelector("#f-products").value.trim(),productsCost:productValue,laborCost:laborValue,paid:totalPaid,marketLabor:Number(marketLabor.value||0),market:Number(marketLabor.value||0)+productValue,...entrySavings(),notes:modal.querySelector("#f-notes").value.trim(),estimatedMaterial,estimatedLabor,estimatedTotal:estimatedMaterial+estimatedLabor,createdAt:new Date().toISOString(),schemaVersion:312};
       busy=true;saveButton.disabled=true;
       try {
         await this._setMaintenanceExecutionDate(item, date, record);

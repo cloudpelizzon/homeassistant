@@ -6,7 +6,7 @@ const Core=classes.get('cloudpelizzon-core-panel'),Root=classes.get('cloudpelizz
 const views={maintenance:'CP-MAINTENANCE',energy:'CP-SOLAR',security:'CP-SECURITY',automation:'CP-AUTOMATION'};
 const core=Object.create(Core.prototype);core.esc=s=>String(s);core.renderHomeCarousel=()=>'';core.renderProductPreview=()=>'';core.boardPreview=()=>'';
 const shell=Object.create(Root.prototype),button={hidden:true,dataset:{}};
-shell.shadowRoot={querySelector:()=>button};shell._hass={};shell._moduleRights={};shell._moduleRightsLoaded=false;
+shell.shadowRoot={querySelector:selector=>selector.startsWith("#view-")?null:button};shell._hass={user:{id:"fixture-user",is_admin:true}};shell._moduleRights={};shell._moduleRightsLoaded=false;
 shell.render=()=>{throw Error('An unchanged access grant must not recreate the module')};shell.propagateHass=()=>{};
 const fixture=(sku,phase)=>({sku,name:sku,path:'/synthetic',installed:true,local_installed:phase==='licensed',lifecycle:'developed',license:{allowed:phase==='licensed',status:phase==='licensed'?'licensed':phase},trial:{verified:true,phase,paid_confirmed:phase==='licensed',blocks_at:new Date(Date.now()+60000).toISOString()}});
 (async()=>{
@@ -33,7 +33,7 @@ for(const [view,sku] of Object.entries(views)){
 const mixed=Object.values(views).map((sku,i)=>fixture(sku,i===0?'licensed':'trial_active'));
 shell.updatePaidModules162(mixed);
 for(const [view,sku] of Object.entries(views)){shell._view=view;shell.updateRequestCTA161();assert.equal(button.hidden,sku==='CP-MAINTENANCE');}
-// The event path must update eligibility before the existing equal-rights early return.
-const source=fs.readFileSync(root+'/ui/shell/panel.js','utf8');assert(source.indexOf('this.updatePaidModules162(event?.detail?.modules || [])')<source.indexOf('&& anterior === novo'));
+// An untrusted UI event must not replace eligibility from the authenticated server.
+const source=fs.readFileSync(root+'/ui/shell/panel.js','utf8');assert(!source.includes('this.updatePaidModules162(event?.detail?.modules || [])'));
 console.log(JSON.stringify({purchase_states:states,trial_to_paid_refreshes:4,per_module_isolation:true,real_contact_submissions:0}));
 })().catch(e=>{console.error(e);process.exitCode=1});

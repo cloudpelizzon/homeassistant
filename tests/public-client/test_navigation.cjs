@@ -29,8 +29,8 @@ function shell(){const s=Object.create(Root.prototype);s.handlers={};s._view='co
  s.handlers[event.type](event);assert(s._moduleRights['CP-MAINTENANCE']);checks++;
  s._view='maintenance';
  s.handlers[event.type]({detail:{modules:[{sku:'CP-MAINTENANCE',license:{allowed:false},trial:{verified:false,phase:'trial_active',paid_confirmed:false}}]}});
- assert(!s._moduleRights['CP-MAINTENANCE']);assert.equal(s._view,'core');checks++;
+ assert(s._moduleRights['CP-MAINTENANCE']);assert.equal(s._view,'maintenance');assert.equal(s.moduleViewAllowed857('maintenance'),false);checks++;
  s.handlers[event.type]({detail:{modules:[{sku:'CP-MAINTENANCE',license:{allowed:false},trial:{verified:true,phase:'trial_blocked',paid_confirmed:false}}]}});
- assert(!s._moduleRights['CP-MAINTENANCE']);checks++;
+ assert(s._moduleRights['CP-MAINTENANCE']);assert.equal(s._view,'maintenance');assert.equal(s.moduleViewAllowed857('maintenance'),false);checks++;
  console.log(JSON.stringify({navigation_checks:checks,scope:'actual_UI_methods_with_recording_DOM_and_signed_status_result_fixtures',network_requests:0,trial_activations:0}));
 })().catch(e=>{console.error(e);process.exitCode=1});

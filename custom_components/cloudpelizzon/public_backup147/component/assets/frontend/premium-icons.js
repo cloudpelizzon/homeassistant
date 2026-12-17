@@ -1,8 +1,8 @@
 // Compact isometric objects: separate top/front/side faces, bevels and light.
 // Native SVG keeps small icons sharp without loading large illustrations.
 let sequence=0;
-export function object3D(name,{x=null,y=null,size=52}={}){
- const id='cp3d-'+(++sequence),color=name==='nas'?'#a389ff':name==='cloud'?'#efb94f':name==='pbs'?'#59b9ff':name==='schedule'?'#b5a0ff':'#3de0cc';
+export function object3D(name,{x=null,y=null,size=52,color:accent=null}={}){
+ const id='cp3d-'+(++sequence),color=accent||(name==='nas'?'#a389ff':name==='cloud'?'#efb94f':name==='pbs'?'#59b9ff':name==='schedule'?'#b5a0ff':'#3de0cc');
  const defs=`<defs><linearGradient id="${id}f" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#163a61"/></linearGradient><linearGradient id="${id}t" x2=".6" y2="1"><stop stop-color="#edfcff"/><stop offset=".38" stop-color="${color}"/><stop offset="1" stop-color="#25466d"/></linearGradient><linearGradient id="${id}s"><stop stop-color="#173454"/><stop offset="1" stop-color="#071b32"/></linearGradient><filter id="${id}shadow" x="-.4" y="-.4" width="1.8" height="1.8"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
  let art='';
  const face=`fill="url(#${id}f)"`,top=`fill="url(#${id}t)"`,side=`fill="url(#${id}s)"`;

@@ -20,7 +20,18 @@ class Controller:
     async def handle(self,command,payload=None,*,admin=False):
         if self.closed:raise PermissionError('maintenance_runtime_closed')
         try:
-            result=await (self.notifications.handle(command,payload,admin=admin) if self.notifications and command.startswith(notifications.PREFIX) else self.bridge.handle(command,payload,admin=admin));self.last_allowed=result.get('allowed',True) is not False;self.last_error=None;return result
+            if command=='cloudpelizzon/maintenance/settings/update' and admin is True and isinstance(payload,dict) and 'notifications' in payload and self.notifications:
+                async with self.notifications.lock:
+                    if self.notifications.relay is not None and getattr(self.notifications.relay,'_guarded_job',None) is not None:
+                        raise PermissionError('notification_delivery_in_progress')
+                    result=await self.bridge.handle(command,payload,admin=admin)
+                    if result.get('allowed',True) is not False:
+                        status=await self.notifications.remote('maintenance.notifications.status',{})
+                        if status.get('allowed',True) is False:raise PermissionError('notification_configuration_not_authorized')
+                        await self.notifications.configure_from_owner(status.get('settings',{}),lock_held=True)
+            else:
+                result=await (self.notifications.handle(command,payload,admin=admin) if self.notifications and command.startswith(notifications.PREFIX) else self.bridge.handle(command,payload,admin=admin))
+            self.last_allowed=result.get('allowed',True) is not False;self.last_error=None;return result
         except asyncio.CancelledError:raise
         except Exception as error:self.last_allowed=False;self.last_error=type(error).__name__;raise
         finally:await self.record()

@@ -14,9 +14,9 @@ const assets={};for(const [url,hash] of Object.entries(expected)){
 (async()=>{
  let now=100000,busy=true,reloads=0,interval,mode='old';const saved=new Map();
  const DateMock=class extends Date{static now(){return now;}};
- const dialog={matches:()=>true,getBoundingClientRect:()=>({width:200})};
+ const dialog={id:"fixture-dialog",matches:selector=>selector!==".view.active",getBoundingClientRect:()=>({width:200})};
  const document={documentElement:{dataset:{}},visibilityState:'visible',activeElement:null,addEventListener(){},querySelectorAll(){return busy?[dialog]:[];}};
- const context={document,Date:DateMock,HTMLInputElement:class{},HTMLSelectElement:class{},HTMLTextAreaElement:class{},getComputedStyle:()=>({visibility:'visible'}),location:{pathname:'/cloudpelizzon',origin:'https://test.invalid',href:'https://test.invalid/cloudpelizzon',reload:()=>reloads++},sessionStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},performance:{getEntriesByType:()=>[]},setInterval:fn=>{interval=fn;},URL,TextEncoder,crypto:webcrypto,entryUrl:'https://test.invalid/cloudpelizzon/frontend/panel.js',fetch:async url=>{
+ const context={window:{},customElements:{get:()=>undefined},document,Date:DateMock,HTMLInputElement:class{},HTMLSelectElement:class{},HTMLTextAreaElement:class{},getComputedStyle:()=>({visibility:'visible'}),location:{pathname:'/cloudpelizzon',origin:'https://test.invalid',href:'https://test.invalid/cloudpelizzon',reload:()=>reloads++},sessionStorage:{removeItem:k=>saved.delete(k),getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},performance:{getEntriesByType:()=>[]},setInterval:fn=>{interval=fn;},URL,TextEncoder,crypto:webcrypto,entryUrl:'https://test.invalid/cloudpelizzon/frontend/panel.js',fetch:async url=>{
   const key=String(url).replace('https://test.invalid','').split('?')[0];
   if(key==='/cloudpelizzon/frontend/ui-version.json')return {ok:true,json:async()=>({schema:'cloudpelizzon.ui-version.v1',revision:mode==='old'?'registration-000000000000':document.documentElement.dataset.cpUiVersion})};
   const raw=assets[key]||Buffer.from(source);return {ok:true,arrayBuffer:async()=>raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength)};

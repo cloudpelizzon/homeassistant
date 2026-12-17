@@ -59,6 +59,10 @@ class NotificationRelay:
         self.clock=clock or (lambda:datetime.now(timezone.utc))
         self.monotonic=monotonic or time.monotonic
         self.closed=False
+        self.local_confirmation=None  # trusted host injection only, never accepted from a request
+        self.availability_guard=None
+        self._guarded_job=None
+        self._guarded_available=None
         self.lock=asyncio.Lock()
         with closing(sqlite3.connect(self.db)) as con,con:
             con.execute('CREATE TABLE IF NOT EXISTS notification_calls(iid TEXT,job TEXT,step INTEGER,digest TEXT,state TEXT,PRIMARY KEY(iid,job,step))')
@@ -72,7 +76,7 @@ class NotificationRelay:
             domain,name=service.split('.',1)
             if not hass.services.has_service(domain,name):
                 raise PermissionError('notification_service_unavailable')
-            await hass.services.async_call(domain,name,data,blocking=True)
+            await hass.services.async_call(domain,name,data,blocking=domain!='script')
         def read_volume(entity):
             row=hass.states.get(entity)
             return row.attributes.get('volume_level') if row is not None else None
@@ -152,9 +156,25 @@ class NotificationRelay:
         rid=uuid.uuid4().hex
         started=self.monotonic()
         result=await self.execute(json.loads(encode(args)),rid)
-        if not isinstance(result,dict) or not verify(result.get('receipt'),self.iid,args,rid,self.clock(),self.receipt_public):
+        proof=None
+        if isinstance(result,dict) and result.get('receipt') is None and self.local_confirmation is not None:
+            if set(result)!={'confirmed','command'} or result.get('confirmed') is not True or encode(result['command'])!=encode(command):
+                raise PermissionError('notification_local_confirmation_not_bound')
+            proof=await self.checked_local_confirmation(args,rid,result)
+        elif not isinstance(result,dict) or not verify(result.get('receipt'),self.iid,args,rid,self.clock(),self.receipt_public):
             raise PermissionError('notification_receipt_invalid')
-        return result,args,rid,started
+        return result,args,rid,started,proof
+
+    async def checked_local_confirmation(self,args,rid,result):
+        if self.local_confirmation is None or self.closed:
+            raise PermissionError('notification_local_authority_unavailable')
+        proof=await self.local_confirmation(self.iid,args,rid,result)
+        if not isinstance(proof,dict) or proof.get('schema')!='cp.local.effect627.v1' or proof.get('authorization_mode')!='offline_vendor_signed_entitlement' or proof.get('decision')!='allow' or proof.get('entitlement_type')!='paid' or proof.get('installation_id')!=self.iid or proof.get('sku')!='CP-MAINTENANCE' or proof.get('operation')!=OP:
+            raise PermissionError('notification_local_authority_invalid')
+        issued,expires=instant(proof.get('issued_at')),instant(proof.get('expires_at'))
+        if not issued<=self.clock()<expires<=issued+timedelta(seconds=5):
+            raise PermissionError('notification_local_authority_expired')
+        return proof
 
     async def poll_once(self):
         async with self.lock:
@@ -170,12 +190,22 @@ class NotificationRelay:
                 if type(value) in (int,float) and math.isfinite(value) and 0<=value<=1:
                     states[entity]={'volume_level':value}
             available=self.services if self.targets and set(states)==self.targets else self.services-{'media_player.volume_set'}
+            if self._guarded_job is not None:
+                available=self._guarded_available
+            elif self.availability_guard is not None:
+                available=frozenset(self.availability_guard(available))
             result=await self.rpc({'stage':'claim','available_services':sorted(available),'states':states})
             if not isinstance(result,dict):
                 raise ValueError('notification_claim')
             if result.get('command') is None:
+                if result.get('delivered') is True or result.get('pending')==0 or result.get('reason') in ('delivery_uncertain','service_unavailable','no_delivery_channel'):
+                    self._guarded_job=None;self._guarded_available=None
                 return {'outcome':'idle','device_calls':0}
             command=self.validate(result['command'])
+            if self._guarded_job is not None and self._guarded_job!=command['job_id']:
+                self._guarded_job=None;self._guarded_available=None
+                raise PermissionError('notification_guard_job_changed')
+            self._guarded_job=command['job_id'];self._guarded_available=frozenset(available)
             now=self.clock()
             expires=instant(command['expires_at'])
             deadline=started+min(5,(expires-now).total_seconds())
@@ -184,14 +214,19 @@ class NotificationRelay:
             self.reserve(command,now)
             outcome='uncertain';called=False
             try:
-                confirmation,confirm_args,confirm_rid,confirm_started=await self.confirm(command)
-                if not isinstance(confirmation,dict) or set(confirmation)!={'confirmed','command','receipt'} or confirmation['confirmed'] is not True or encode(confirmation['command'])!=encode(command):
+                confirmation,confirm_args,confirm_rid,confirm_started,local_proof=await self.confirm(command)
+                if not isinstance(confirmation,dict) or set(confirmation)!=({'confirmed','command'} if local_proof is not None else {'confirmed','command','receipt'}) or confirmation['confirmed'] is not True or encode(confirmation['command'])!=encode(command):
                     raise PermissionError('notification_confirmation_not_bound')
                 self.validate(command)
                 from .receipt import verify
-                if not verify(confirmation['receipt'],self.iid,confirm_args,confirm_rid,self.clock(),self.receipt_public):
-                    raise PermissionError('notification_receipt_expired_before_call')
-                deadline=min(deadline,confirm_started+(instant(confirmation['receipt']['claims']['expires_at'])-self.clock()).total_seconds())
+                if local_proof is not None:
+                    await self.checked_local_confirmation(confirm_args,confirm_rid,confirmation)
+                    expires=instant(local_proof['expires_at'])
+                else:
+                    if not verify(confirmation['receipt'],self.iid,confirm_args,confirm_rid,self.clock(),self.receipt_public):
+                        raise PermissionError('notification_receipt_expired_before_call')
+                    expires=instant(confirmation['receipt']['claims']['expires_at'])
+                deadline=min(deadline,confirm_started+(expires-self.clock()).total_seconds())
                 if self.closed or self.clock()<now or self.monotonic()>=deadline:
                     raise PermissionError('notification_confirmation_stale')
                 called=True
@@ -210,4 +245,6 @@ class NotificationRelay:
                 acknowledged=True;delivered=ack.get('delivered') is True
             except Exception:
                 pass
+            if delivered:
+                self._guarded_job=None;self._guarded_available=None
             return {'outcome':outcome,'device_calls':int(called),'acknowledged':acknowledged,'delivered':delivered,'job_id':command['job_id'],'service':command['service']}

@@ -2,7 +2,8 @@
   "domain": "cloudpelizzon",
   "name": "CloudPelizzon",
   "after_dependencies": [
-    "application_credentials"
+    "application_credentials",
+    "backup"
   ],
   "codeowners": [
     "@cloudpelizzon"
@@ -19,5 +20,5 @@
   "issue_tracker": "https://github.com/cloudpelizzon/homeassistant/issues",
   "requirements": [],
   "single_config_entry": false,
-  "version": "9.0.8"
+  "version": "9.0.9"
 }
