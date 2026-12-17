@@ -1,4 +1,4 @@
-# Candidato 9.0.9 — ainda nao publicado
+# CloudPelizzon 9.0.9 - 17/12/2026
 
 - Iluminacao Mobile: tres visoes Grafite/Flux/Neo Soft, rolagem continua e filtros por comodo; DOM estavel e feedback somente na lampada acionada, com retorno das configuracoes. Areas e fotos existentes do HA na instalacao nova, sem substituir configuracao personalizada.
 - Manutencao: Economizado em centavos, selecao de multiplos destinos Alexa/iPhone autorizados, confirmacao local licenciada e preservacao de silencio/volume; grade por categoria e navegacao sem perda de formulario.

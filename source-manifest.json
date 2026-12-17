@@ -1,13 +1,13 @@
 {
   "schema": "cp.public.trial501.inventory.v1",
-  "version": "9.0.8",
+  "version": "9.0.9",
   "files": {
     ".gitattributes": "93f512b4c18b8cfaa204e76655eb936fa284546b49b0171700f2f3af7c5262e4",
     ".github/workflows/hacs.yml": "49ee7ee13d75c9f23e5bbfabe937e9f4f3446043e9e657adb24ad088669fec2b",
     ".github/workflows/hassfest.yml": "756d2d5fb80eb01553b2355501c9ed444c7655c67facf9495cc6874da3eadc0b",
     ".github/workflows/validate.yml": "6d0688184fa9978a91923bca9bf68957198561fb485943be858fe44519760251",
     ".gitignore": "861f6bdee7ac8983b0946925848b8f35b312096ecb5eb0d4e8216e9b9ed3f21e",
-    "CHANGELOG.md": "251c9c46d1fb8c14189c81b867dec0690e25d82a5f80962e7fc401dc7c906d08",
+    "CHANGELOG.md": "4c87f5cf1451369f7edc97d8b911ce4a453aff69081242fbf7afb54b34fdb575",
     "LICENSE": "cbca8e08a579d17baccf35655af30ff2666c28e8bfb422717ee9e9f47fee28b2",
     "README.md": "4f8ce0185ad2673b884155d5b7bcc18ced58399e08804bb642efbcb61050b939",
     "SECURITY.md": "c07a9a4d18217599882bddd38e68fb63f167a3c4382bca587da37f854eab78c4",
