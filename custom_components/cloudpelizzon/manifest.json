@@ -2,7 +2,8 @@
   "domain": "cloudpelizzon",
   "name": "CloudPelizzon",
   "after_dependencies": [
-    "application_credentials"
+    "application_credentials",
+    "backup"
   ],
   "codeowners": [
     "@cloudpelizzon"

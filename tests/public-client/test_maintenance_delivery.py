@@ -29,8 +29,27 @@ cfg=ns['selection_permissions'](hass,settings);assert set(cfg['services'])==avai
 dispatcher=ns['selection_permissions'](hass,{**settings,'prefer_existing_dispatcher':True});assert dispatcher['services']==['script.notificar_alexa_ou_celular'];assert not dispatcher['targets']
 try:ns['selection_permissions'](hass,{**settings,'alexa_targets':['media_player.not_existing']});raise AssertionError('unknown target accepted')
 except ValueError:pass
-# Use the real private planner source for the interface contract, without installing or modifying it.
-source=Path(r'D:\CloudPelizzon\Codex\github-platform-private-20261123\engines\source-snapshots\native627\CP-MAINTENANCE\cp_maintenance\notification_operations.py').read_text(encoding='utf-8');tree=ast.parse(source);planner={'re':re,'ZoneInfo':lambda name:timezone.utc};exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('quiet','plan')],type_ignores=[]),'planner','exec'),planner)
+# Public CI tests the transport contract with synthetic responses. Private planner
+# integration can additionally be checked by explicitly providing its source path.
+import os
+planner_source=os.environ.get('CP_PRIVATE_NOTIFICATION_PLANNER')
+if planner_source:
+ source=Path(planner_source).read_text(encoding='utf-8');tree=ast.parse(source);planner={'re':re,'ZoneInfo':lambda name:timezone.utc};exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('quiet','plan')],type_ignores=[]),'planner','exec'),planner)
+else:
+ def contract_response(job,settings,available,states,now,zone):
+  # Fixed fixture command sequence, not a copy of the private planning engine.
+  phone={'service':'notify.mobile_app_fixture_phone','data':{'title':'Teste','message':'Fixture'}}
+  voice={'service':'notify.alexa_media','data':{'target':['media_player.fixture_echo_left','media_player.fixture_echo_right'],'message':'Fixture','data':{'type':'announce','method':'all'}}}
+  steps=[phone] if phone['service'] in available else []
+  if voice['service'] in available:
+   if not job['test_mode']:
+    steps.extend([{'service':'media_player.volume_set','data':{'entity_id':['media_player.fixture_echo_left','media_player.fixture_echo_right'],'volume_level':.7}},{'wait':1}])
+   steps.append(voice)
+   if not job['test_mode']:
+    steps.append({'wait':15})
+    steps.extend({'service':'media_player.volume_set','data':{'entity_id':target,'volume_level':.4}} for target in ['media_player.fixture_echo_left','media_player.fixture_echo_right'])
+  return steps
+ planner={'plan':contract_response}
 job={'title':'Teste','message':'Teste de destinos','code':'MAN-TEST','policy':{'mobile_enabled':True,'alexa_enabled':True},'test_mode':True}
 clock[0]=clock[0].replace(hour=12);steps=planner['plan'](job,settings,guard(available),{},clock[0],'UTC');assert [s['service'] for s in steps]==['notify.mobile_app_fixture_phone','notify.alexa_media'];assert steps[1]['data']['target']==settings['alexa_targets']
 values[policy['mode']]='Dormindo';steps=planner['plan'](job,settings,guard(available),{},clock[0],'UTC');assert [s['service'] for s in steps]==['notify.mobile_app_fixture_phone'];values[policy['mode']]='Acordado'
@@ -68,7 +87,7 @@ async def relay_test():
   volumes=[data for service,data in calls if service=='media_player.volume_set'];assert len(volumes)==3;assert all(x['volume_level']==.4 for x in volumes[1:])
   assert sum(service=='notify.mobile_app_fixture_phone' for service,data in calls)==2
 asyncio.run(relay_test())
-print('PASS: exact iPhone + 2 selected Echos; no other targets; Dormindo/Visita/normal silence/holiday/manual holiday/nonworkday/unknown house modes suppress Alexa only; boundary times; real planner sends phone only when quiet; in-progress volume restores, next job rechecks silence')
+print('PASS: exact iPhone + 2 selected Echos; no other targets; Dormindo/Visita/normal silence/holiday/manual holiday/nonworkday/unknown house modes suppress Alexa only; boundary times; planner contract sends phone only when quiet; in-progress volume restores, next job rechecks silence')
 # Admin changes update only a previously delegated, identity-bound local approval.
 loaded=[{'schema':1,'approved':True,'installation_id':'installation123','entry_id':'entry123','allow_ui_destination_updates':False,'silence_guard':policy,'permissions':{'enabled':True,'services':['script.notificar_alexa_ou_celular'],'targets':[],'volume_entities':[]}}];fail_save=[False];saved=[];created=[]
 class Store:
