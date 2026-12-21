@@ -1,0 +1,45 @@
+{
+  "manifest": {
+    "schema": "cp.native.package627.v1",
+    "sku": "CP-ALEXA",
+    "entry": "cp_alexa53",
+    "abi": "cpython-314-x86_64-linux-musl",
+    "architecture": "x86_64",
+    "test_only": false,
+    "files": {
+      "cp_alexa53.cpython-314-x86_64-linux-musl.so": "f6acfc152fde7a1a23bc029739352908a2ee825640f898b7368bfe5bc3fe19c9"
+    },
+    "modules": [
+      "cp_alexa53",
+      "cp_alexa53.alexa_installer1",
+      "cp_alexa53.assets53",
+      "cp_alexa53.async_helpers52",
+      "cp_alexa53.audio_agent18",
+      "cp_alexa53.audio_bridge7",
+      "cp_alexa53.audio_diagnostic26",
+      "cp_alexa53.audio_gateway11",
+      "cp_alexa53.audio_gateway7",
+      "cp_alexa53.audio_group24",
+      "cp_alexa53.audio_native10",
+      "cp_alexa53.audio_native11",
+      "cp_alexa53.commands54",
+      "cp_alexa53.customer_native19",
+      "cp_alexa53.library_catalog23",
+      "cp_alexa53.library_features24",
+      "cp_alexa53.music_gateway1",
+      "cp_alexa53.native_continuity36",
+      "cp_alexa53.news30",
+      "cp_alexa53.onboarding18",
+      "cp_alexa53.onboarding_runtime18",
+      "cp_alexa53.playlist_edit35",
+      "cp_alexa53.playlist_membership37",
+      "cp_alexa53.runtime_controls8",
+      "cp_alexa53.skill_router10",
+      "cp_alexa53.workspace_states35"
+    ],
+    "archive_sha256": "9f28dcde4bbc5e5c4a6091f0c3afd02fd0be470085e2e56953d7816700dc6f31",
+    "release": "0.5.4",
+    "build_network": "none"
+  },
+  "signature": "ufP/jsKM+ULy8xOGaJ4umj5C/lgw59UNIdzu4XJaw/wWImB+b2Rt5nCTrAtcNV3EWBsNJUYAL9WJLBcfXlSlCQ=="
+}

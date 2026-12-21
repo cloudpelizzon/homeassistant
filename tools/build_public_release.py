@@ -40,6 +40,7 @@ def build(output):
             if path.suffix in ('.so', '.pyd', '.dll', '.db', '.key', '.pem'):
                 raise ValueError('Private or executable artifact: ' + relative)
             info = zipfile.ZipInfo(relative, date_time=(2026, 11, 6, 12, 0, 0))
+            info.create_system = 3  # Stable Unix metadata on Windows and Linux builds.
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes())
