@@ -102,7 +102,18 @@ def unique_object(pairs):
 def invalid_constant(value):
     raise ValueError('nonfinite_json')
 
+async def dispatch_alexa54(hass, body):
+    """Use the existing authenticated route without requiring Maintenance activation."""
+    shared = hass.data.get('cloudpelizzon_shared_skill10')
+    async def legacy(value):
+        return await get_bridge(hass).alexa(value)
+    if shared is not None:
+        return await shared(body, legacy)
+    return await legacy(body)
+
+
 class MaintenanceAlexaView(HomeAssistantView):
+    supports_shared_audio54 = True
     url = URL
     name = 'api:cloudpelizzon:maintenance:alexa'
     requires_auth = True
@@ -129,7 +140,7 @@ class MaintenanceAlexaView(HomeAssistantView):
         except (ValueError, TypeError, RecursionError, UnicodeError):
             return self.json({'error': 'invalid_request'}, status_code=400)
         try:
-            result = await get_bridge(request.app[KEY_HASS]).alexa(body)
+            result = await dispatch_alexa54(request.app[KEY_HASS], body)
         except asyncio.CancelledError:
             raise
         except Exception:

@@ -22,7 +22,7 @@ def entitlement(context):
 def verify_packet(packet):
     m=packet['manifest'];raw=canonical(m)
     Ed25519PublicKey.from_public_bytes(bytes.fromhex(RELEASE['public_key'])).verify(base64.b64decode(packet['signature'],validate=True),PREFIX+raw)
-    if hashlib.sha256(raw).hexdigest()!=RELEASE['manifest_sha256'] or m['sku']!=SKU or m['release']!='0.5.3' or m['entry']!='cp_alexa53' or m['test_only'] is not False or m['abi']!=RELEASE['abi'] or m['architecture']!=RELEASE['architecture']:
+    if hashlib.sha256(raw).hexdigest()!=RELEASE['manifest_sha256'] or m['sku']!=SKU or m['release']!=RELEASE['version'] or m['entry']!='cp_alexa53' or m['test_only'] is not False or m['abi']!=RELEASE['abi'] or m['architecture']!=RELEASE['architecture']:
         raise PermissionError('alexa_package_binding')
     name='cp_alexa53.'+RELEASE['abi']+'.so'
     if set(m['files'])!={name}:raise PermissionError('alexa_package_files')
@@ -31,12 +31,12 @@ def verify_packet(packet):
 def download(context,actor):
     compatible();entitlement(context)
     client=context['client'];subject=hashlib.sha256((context['trial_id']+'\n'+actor).encode()).hexdigest()
-    intent={'action':'download_alexa53','subject':subject,'request_nonce':secrets.token_hex(32),'release':'0.5.3','manifest_sha256':RELEASE['manifest_sha256']}
+    intent={'action':'download_alexa54','subject':subject,'request_nonce':secrets.token_hex(32),'release':RELEASE['version'],'manifest_sha256':RELEASE['manifest_sha256']}
     now=int(time.time());inner=client._sign({'installation_id':context['trial_id'],'nonce':hashlib.sha256(canonical(intent)).hexdigest(),'timestamp':now},b'CP-TRIAL-LIFECYCLE-V1\n')
     proof=client._sign({'v':1,'installation_id':context['trial_id'],'action':'status','payload':inner,'timestamp':now,'nonce':secrets.token_hex(32)},b'CP-GATEWAY-CONTROL-V1\n','signature')
     c=http.client.HTTPSConnection('portal.cloudpelizzon.com.br',timeout=45)
     try:
-        c.request('POST','/custom/cloudpelizzon/alexa_skill19.php?route=package53',canonical({'intent':intent,'proof':proof}),{'Content-Type':'application/json'})
+        c.request('POST','/custom/cloudpelizzon/alexa_skill19.php?route=package54',canonical({'intent':intent,'proof':proof}),{'Content-Type':'application/json'})
         r=c.getresponse();raw=r.read(67108865)
         if r.status!=200 or len(raw)>67108864:raise PermissionError('alexa_download_unavailable')
         value=json.loads(raw)
@@ -125,7 +125,7 @@ async def register(hass,entry,context,bridge):
                 result=registry[INSTALL][0](hass,connection,msg)
                 if inspect.isawaitable(result):await result
                 return
-            connection.send_result(msg['id'],{'mode':'ready','can_install':True,'installed':False,'version':'0.5.3','path':'/cloudpelizzon-alexa','message':'Instalar CP-ALEXA 0.5.3 pelo canal oficial.'})
+            connection.send_result(msg['id'],{'mode':'ready','can_install':True,'installed':False,'version':RELEASE['version'],'path':'/cloudpelizzon-alexa','message':'Instalar CP-ALEXA '+RELEASE['version']+' pelo canal oficial.'})
         except asyncio.CancelledError:raise
         except Exception:connection.send_error(msg['id'],'alexa_package_unavailable','Confira o acesso do modulo e a compatibilidade do Home Assistant. Seus dados foram preservados.')
     class Assets(HomeAssistantView):

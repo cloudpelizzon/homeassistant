@@ -1,66 +1,40 @@
-## CloudPelizzon 9.0.6 - CP-ALEXA 0.5.3 (08/12/2026)
-
-Instalacao oficial com pacote compilado e assinado, Trial explicito de 7 dias e posterior contratacao. Fontes do motor permanecem privados. Pacote Alexa: x86_64 / Python 3.14 / Linux musl. Consulte o [guia de instalacao](docs/modules/cp-alexa/instalacao.md) e as [notas do modulo](docs/modules/cp-alexa/0.5.3.md).
-
-> **Atualização 7.0.22:** melhorias de Manutenção, Inventário, relatórios e impressão de mapas. Instale pelo HACS e reinicie o Home Assistant. Dados locais existentes são preservados. Motores comerciais e fontes proprietários continuam fora deste repositório.
-
 # CloudPelizzon para Home Assistant
 
 ![CloudPelizzon](custom_components/cloudpelizzon/ui/core/cloudpelizzon-logo.png)
 
-## 7.0.2 — versão estável do cliente CloudPelizzon
+**AUTOMAÇÃO PARA UM FUTURO MELHOR**
 
-O **Inventário Free** usa as mesmas telas de cadastro, diagrama e cômodos 2D/3D da versão completa, limitado a **10 equipamentos e 2 cômodos completos**, sem Trial. O cadastro tem seis abas; somente os anexos de NF e garantia ficam bloqueados nele. Descoberta ativa, impressão/exportação e integrações comerciais continuam licenciadas. [Veja funcionalidades, limites e atualização](docs/inventario-gratuito-alpha61.md).
+## Versão 9.0.10
 
-Os testes dos cinco módulos anteriores continuam disponíveis nos seus fluxos próprios. Cliente público completo para os cinco módulos desenvolvidos: **Inteligência Solar, Manutenção Residencial Preventiva, Central de Segurança Pro, Central Inteligente de Automações e Iluminação Inteligente**. A Central de Segurança base e os demais módulos anunciados como em desenvolvimento continuam indisponíveis para instalação.
+Reúne os ajustes de comandos e volume da Alexa e os guias de instalação atualizados. Preserva a Iluminação Mobile final da 9.0.9: **Grafite, Flux e Neo Soft**, filtros por cômodo, rolagem, retorno das configurações e atualização somente da lâmpada acionada.
 
-O pacote reúne as interfaces, os recursos visuais e os adaptadores de comunicação. Os motores comerciais do teste executam nos servidores privados da CloudPelizzon e não fazem parte deste repositório. Os identificadores técnicos legados de Segurança são preservados para compatibilidade com as autorizações assinadas; a apresentação comercial distingue a versão Pro já desenvolvida da versão base em desenvolvimento.
+- [Instalação completa, com telas e setas](https://documentacao.cloudpelizzon.com.br/cliente/instalacao-cloudpelizzon)
+- [Baixar pelo Marketplace: link do GitHub e cada clique](https://documentacao.cloudpelizzon.com.br/cliente/instalacao-cloudpelizzon/marketplace-hacs)
+- [Documentação e manuais](https://documentacao.cloudpelizzon.com.br)
+- [Notas desta versão](docs/release-9.0.10.md)
 
-### Instalação pelo Marketplace / HACS
+## Instalar pela primeira vez
 
-[![Abrir no Marketplace / HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cloudpelizzon&repository=homeassistant&category=integration)
+1. No Home Assistant, abra **Configurações → Marketplace**. Em uma versão antiga que ainda usa HACS, atualize ou consulte o guia compatível com sua instalação.
+2. Abra **Adicionar por link** e cole o endereço completo: `https://github.com/cloudpelizzon/homeassistant`.
+3. Confira o nome CloudPelizzon e conclua **Adicionar**. Abra a integração no Marketplace e clique em **Instalar**. Use a versão estável disponível; não é necessário ativar pré-lançamentos.
+4. Ao terminar o download, **reinicie o Home Assistant** pelo controle do próprio HA, em uma janela apropriada e sem tarefas de backup em andamento. Baixar os arquivos ainda não adiciona a integração.
+5. Depois que o HA voltar, abra **Configurações → Dispositivos e serviços → Adicionar integração**.
+6. Na busca, digite **CloudPelizzon** e selecione o resultado. Leia o cadastro e os consentimentos e conclua as etapas mostradas. O guia ilustrado explica cada campo.
+7. Abra o painel **CloudPelizzon** na barra lateral. Escolha o módulo desejado e confira requisitos e permissões. Instalar não ativa Trial ou concede uma licença automaticamente.
 
-No HA 2026.11 ou posterior, use **Configurações → Marketplace**; em versões anteriores, use o HACS. O link acima oferece o cadastro do repositório personalizado quando ele ainda não existe na instalação.
+Já tem a integração? Atualize pelo Marketplace; não remova a integração nem apague `.storage`. Preserve configurações, identidade, licenças e histórico. Na instalação manual, extraia `cloudpelizzon.zip` em `custom_components/cloudpelizzon/`; `manifest.json` deve ficar diretamente nessa pasta.
 
-1. Adicione `https://github.com/cloudpelizzon/homeassistant` como repositório personalizado do tipo **Integração**.
-2. Selecione a versão estável **7.0.2**. Não é necessário habilitar pré-lançamentos. Quem já usa uma alpha pode atualizar pelo mesmo cadastro, preservando a integração e seus dados.
-3. Baixe a integração e reinicie o Home Assistant.
-4. Em **Configurações → Dispositivos e serviços → Adicionar integração**, procure **CloudPelizzon**.
-5. Leia os consentimentos, conclua o cadastro e a vinculação da instalação e abra o painel CloudPelizzon.
-6. Na Visão Geral, escolha um módulo disponível, confira os requisitos de conexão e confirme explicitamente o início do teste.
+## Iluminação e Alexa
 
-O arquivo `cloudpelizzon.zip` contém somente os arquivos da integração, com `manifest.json` na raiz. Para instalação manual, extraia seu conteúdo em `custom_components/cloudpelizzon/` e reinicie o HA. Preserve os dados existentes em `.storage`; não copie configurações ou chaves de outra instalação.
+A Iluminação usa o mesmo cadastro nas três visões. Áreas e fotos do HA podem ser usadas sem substituir personalizações existentes. Uma entidade é um item individual do HA: por exemplo, `light.luz_da_sala` é a luz da sala; um cômodo agrupa esses itens.
 
-### Como funciona o teste
+Na Alexa, aceitar um comando e confirmar som no aparelho são resultados diferentes. A interface aguarda evidência de reprodução. Volume, pausa e demais controles usam o destino escolhido; limites da Amazon são informados e respeitados. A correção reduz pedidos duplicados e retentativas ocultas, mas não garante uma latência fixa em serviços externos.
 
-- Sete dias por módulo, segundo o prazo confirmado pelo serviço de autorização. Consultas de status, atualização, reinstalação e novo pareamento não reiniciam um teste.
-- Instalar ou atualizar não ativa um teste nem concede licença paga. O cadastro e a identidade precisam ser aceitos pelo serviço CloudPelizzon.
-- As operações exigem autorização assinada atual, vínculo da instalação e permissões do usuário no HA. Ler sensores e controlar dispositivos são permissões distintas.
-- Iluminação usa uma configuração compartilhada entre **GRAFITE, FLUX e NEO SOFT**, com cadastro de ambientes, cenas e acesso às automações nativas do HA.
-- Pedidos de módulos em desenvolvimento registram interesse; não representam compra nem instalação. A confirmação e o acompanhamento dependem dos serviços do Portal.
-- Os módulos licenciados que exigem execução local continuam dependendo de seu pacote privado assinado, obtido pelos canais autorizados. Nenhum motor pago vem dentro deste ZIP.
+## Acesso e distribuição
 
-### Segurança da distribuição
+O Inventário Free mantém seus limites próprios de 10 equipamentos e 2 cômodos completos; recursos comerciais dependem da autorização correspondente. Quando oferecido, o Trial é explícito, de sete dias por módulo segundo o servidor. Reinstalar não reinicia o prazo.
 
-O pacote público não inclui chaves privadas, tokens, bancos de dados, configurações de clientes, automações pessoais ou motores proprietários. As chaves de identidade são geradas e armazenadas privadamente no HA; os verificadores do cliente contêm somente material público de verificação.
+Este repositório distribui interfaces e adaptadores públicos. Motores comerciais são entregues pelos canais privados autorizados em pacotes assinados. O CP-ALEXA usa x86_64 / Python 3.14 / Linux musl; confira a compatibilidade no guia. Manuais técnicos exigem acesso próprio no site. O NOC pessoal não integra o produto.
 
-Cada versão inclui `SHA256SUMS` e um inventário fechado dos recursos da interface. Alterações de arquivos não correspondentes ao inventário são rejeitadas. A licença do repositório se aplica ao código público aqui distribuído; os componentes privados não integram esta distribuição.
-
-Esta é a versão estável do cliente público. O Inventário Free não tem Trial; os testes opcionais dos outros módulos continuam com os prazos e permissões comerciais existentes. Atualizar não inicia nem renova testes. O pacote pago compatível continua separado do ZIP público. As notas registram os testes e seus limites: a validação automatizada não substitui a conferência dos dispositivos de cada residência.
-
-[Notas de versão](CHANGELOG.md) · [Segurança](SECURITY.md) · [Site](https://cloudpelizzon.com.br) · [Documentação](https://documentacao.cloudpelizzon.com.br) · [Portal do Cliente](https://cliente.cloudpelizzon.com.br)
-
-Acompanhamento por cliente e módulo: veja [o guia da alpha.60](docs/acompanhamento-trials-alpha60.md). As datas de trials vêm da autoridade e não são reiniciadas pela atualização.
-
-
-## 7.0.1 — mapas básicos no Inventário Free
-
-- O Free abre um diagrama real de até dez equipamentos, com posições e ligações manuais salvas localmente. Clique no equipamento para editar seu cadastro.
-- Planta 2D de um andar com até três cômodos editáveis: nome, medidas, alocação e movimentação dos equipamentos.
-- Cadastro básico simplificado, incluindo tipo, IP, fabricante, modelo, série e observações. Seleção dos dispositivos já registrados no HA preservada.
-- Organização automática, plantas avançadas/3D, impressão, descoberta ativa e demais integrações continuam exclusivos da versão completa. O Free não tem Trial e não inclui motores comerciais.
-- Validação no servidor dos limites, vínculos e coordenadas; gravação atômica com revisão para impedir sobrescrita silenciosa entre sessões.
-
-### Inteligência de Backups
-
-A apresentação inclui 11 imagens autorizadas e explicação de cada tela. [Manual completo](https://documentacao.cloudpelizzon.com.br/backup) e [notas de versão](https://documentacao.cloudpelizzon.com.br/notas-de-versao/backup). As fontes dos motores permanecem privadas; a apresentação não concede acesso ou ativa Trial.
+O ZIP não inclui credenciais, bancos, automações pessoais, backups, fontes comerciais ou dados de clientes. A atualização não autoriza ações em aparelhos nem muda políticas de backup. [Abrir um chamado, com passo a passo](https://documentacao.cloudpelizzon.com.br/cliente/chamados).
